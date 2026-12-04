@@ -9,29 +9,30 @@
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh; padding: 20px; color: #1a1a2e;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    min-height: 100vh; padding: 20px; color: #e2e8f0;
   }
   .container { max-width: 1100px; margin: 0 auto; }
-  h1 { color: white; text-align: center; margin: 20px 0 6px; }
-  .current-period { text-align: center; color: white; opacity: 0.85; margin-bottom: 24px; font-size: 0.95em; }
+  h1 { color: #f8fafc; text-align: center; margin: 20px 0 6px; }
+  .current-period { text-align: center; color: #cbd5e1; opacity: 0.85; margin-bottom: 24px; font-size: 0.95em; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
-  h2 { margin-top: 0; font-size: 1.2em; }
-  label { display: block; margin: 12px 0 4px; font-size: 0.9em; color: #555; }
+  .panel { background: #1e293b; border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 1px solid #334155; }
+  h2 { margin-top: 0; font-size: 1.2em; color: #f1f5f9; }
+  label { display: block; margin: 12px 0 4px; font-size: 0.9em; color: #94a3b8; }
   input, select, textarea, button {
     font-family: inherit; font-size: 1em; width: 100%;
-    padding: 10px 12px; border-radius: 8px; border: 1px solid #ddd;
+    padding: 10px 12px; border-radius: 8px;
+    border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
   }
   textarea { min-height: 140px; resize: vertical; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: #764ba2; }
-  button { background: #764ba2; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 12px; transition: background 0.2s; }
-  button:hover { background: #5a3a7a; }
-  button.secondary { background: #eee; color: #333; }
-  button.secondary:hover { background: #ddd; }
-  button.danger { background: #e74c3c; padding: 6px 12px; width: auto; font-size: 0.85em; margin: 0; }
-  button.danger:hover { background: #c0392b; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #8b5cf6; }
+  button { background: #8b5cf6; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 12px; transition: background 0.2s; }
+  button:hover { background: #7c3aed; }
+  button.secondary { background: #334155; color: #e2e8f0; }
+  button.secondary:hover { background: #475569; }
+  button.danger { background: #dc2626; padding: 6px 12px; width: auto; font-size: 0.85em; margin: 0; }
+  button.danger:hover { background: #b91c1c; }
   button.small { padding: 6px 12px; font-size: 0.85em; width: auto; }
   .category-row { display: flex; gap: 8px; margin-top: 8px; }
   .category-row input:first-child { flex: 2; }
@@ -49,11 +50,11 @@
     flex-shrink: 0;
   }
   .bank-row { display: flex; align-items: center; }
-  .bank-row .bank-name { font-weight: 700; }
+  .bank-row .bank-name { font-weight: 700; color: #f1f5f9; }
 
   #newBankForm {
-    margin-top: 8px; padding: 12px; background: #f9f9f9;
-    border-radius: 8px; border: 1px solid #eee;
+    margin-top: 8px; padding: 12px; background: #0f172a;
+    border-radius: 8px; border: 1px solid #334155;
   }
   #newBankForm .color-row {
     display: flex; gap: 8px; align-items: center; margin-top: 8px;
@@ -66,53 +67,53 @@
 
   .cards-list { margin-top: 20px; }
   .card-item {
-    border: 1px solid #eee; border-radius: 10px; padding: 14px 16px;
-    margin-bottom: 10px;
+    border: 1px solid #334155; border-radius: 10px; padding: 14px 16px;
+    margin-bottom: 10px; background: #0f172a;
     display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     transition: background 0.2s;
   }
-  .card-item.outdated { border-color: #f5b7b1; background: #fff5f5; }
-  .card-item.future { border-color: #f7d68a; background: #fffaf0; }
+  .card-item.outdated { border-color: #7f1d1d; background: #2a1a1a; }
+  .card-item.future { border-color: #78350f; background: #2d2416; }
   .card-item .info { flex: 1; min-width: 0; }
   .card-item .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .cat-badge { background: #f0eaff; color: #5a3a7a; padding: 3px 8px; border-radius: 6px; font-size: 0.85em; }
+  .cat-badge { background: #312e81; color: #c7d2fe; padding: 3px 8px; border-radius: 6px; font-size: 0.85em; }
   .period-badge { display: inline-block; padding: 2px 9px; border-radius: 5px; font-size: 0.82em; margin-top: 4px; font-weight: 600; }
-  .period-badge.active { background: #d4edda; color: #1e7e34; }
-  .period-badge.outdated { background: #f8d7da; color: #c0392b; }
-  .period-badge.future { background: #fff3cd; color: #856404; }
+  .period-badge.active { background: #064e3b; color: #6ee7b7; }
+  .period-badge.outdated { background: #7f1d1d; color: #fca5a5; }
+  .period-badge.future { background: #78350f; color: #fcd34d; }
   .card-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
   .card-actions button { margin: 0; }
 
-  .result { margin-top: 16px; padding: 16px; border-radius: 10px; background: #f5fff5; border: 2px solid #2ecc71; display: none; }
+  .result { margin-top: 16px; padding: 16px; border-radius: 10px; background: #0f2a1e; border: 2px solid #22c55e; display: none; }
   .result.show { display: block; }
-  .result .best { font-size: 1.3em; font-weight: 700; color: #27ae60; }
-  .result .pct { color: #27ae60; font-weight: 600; }
-  .result .warn-box { background: #fff5f5; border-left: 4px solid #e74c3c; padding: 10px; margin-top: 10px; color: #c0392b; border-radius: 6px; font-size: 0.9em; }
-  .result .future-box { background: #fffaf0; border-left: 4px solid #f39c12; padding: 10px; margin-top: 10px; color: #856404; border-radius: 6px; font-size: 0.9em; }
+  .result .best { font-size: 1.3em; font-weight: 700; color: #4ade80; }
+  .result .pct { color: #4ade80; font-weight: 600; }
+  .result .warn-box { background: #2a1a1a; border-left: 4px solid #dc2626; padding: 10px; margin-top: 10px; color: #fca5a5; border-radius: 6px; font-size: 0.9em; }
+  .result .future-box { background: #2d2416; border-left: 4px solid #f59e0b; padding: 10px; margin-top: 10px; color: #fcd34d; border-radius: 6px; font-size: 0.9em; }
 
-  .ocr-hint { font-size: 0.85em; color: #666; margin-top: 6px; line-height: 1.4; }
-  .parsed-preview { margin-top: 12px; font-size: 0.9em; color: #333; background: #f9f9f9; padding: 12px; border-radius: 8px; display: none; }
+  .ocr-hint { font-size: 0.85em; color: #94a3b8; margin-top: 6px; line-height: 1.4; }
+  .parsed-preview { margin-top: 12px; font-size: 0.9em; color: #e2e8f0; background: #0f172a; padding: 12px; border-radius: 8px; display: none; }
   .parsed-preview.show { display: block; }
-  .parsed-preview .item { padding: 4px 0; border-bottom: 1px solid #eee; }
+  .parsed-preview .item { padding: 4px 0; border-bottom: 1px solid #334155; }
   .parsed-preview .item:last-child { border: none; }
-  .warn { background: #fff8e1; color: #8a6d3b; padding: 8px 10px; border-radius: 6px; font-size: 0.85em; margin: 8px 0; }
+  .warn { background: #2d2416; color: #fcd34d; padding: 8px 10px; border-radius: 6px; font-size: 0.85em; margin: 8px 0; }
 
   .edit-banner {
-    display: none; background: #e8f4ff; color: #0d5c99;
+    display: none; background: #0c2340; color: #93c5fd;
     padding: 12px; border-radius: 8px; margin-bottom: 12px;
-    border-left: 4px solid #3498db; font-size: 0.9em;
+    border-left: 4px solid #3b82f6; font-size: 0.9em;
   }
   .edit-banner.show { display: block; }
   .edit-banner button { display: inline-block; width: auto; margin-left: 8px; }
 
-  details { margin: 16px 0 0; padding: 12px 16px; border: 1px solid #eee; border-radius: 10px; background: #fafafa; }
-  details summary { cursor: pointer; font-weight: 600; color: #555; font-size: 0.95em; }
+  details { margin: 16px 0 0; padding: 12px 16px; border: 1px solid #334155; border-radius: 10px; background: #0f172a; }
+  details summary { cursor: pointer; font-weight: 600; color: #cbd5e1; font-size: 0.95em; }
   details[open] summary { margin-bottom: 8px; }
-  .syn-item { padding: 6px 0; font-size: 0.9em; color: #333; border-bottom: 1px solid #eee; }
+  .syn-item { padding: 6px 0; font-size: 0.9em; color: #cbd5e1; border-bottom: 1px solid #334155; }
   .syn-item:last-of-type { border: none; }
-  .syn-item .canon { font-weight: 600; color: #5a3a7a; }
-  .syn-item .variants { color: #666; font-size: 0.9em; margin-left: 4px; }
-  .empty { color: #999; font-style: italic; padding: 20px; text-align: center; }
+  .syn-item .canon { font-weight: 600; color: #a78bfa; }
+  .syn-item .variants { color: #94a3b8; font-size: 0.9em; margin-left: 4px; }
+  .empty { color: #64748b; font-style: italic; padding: 20px; text-align: center; }
 </style>
 </head>
 <body>
@@ -157,7 +158,7 @@
         <input id="newBankName" placeholder="Название банка">
         <div class="color-row">
           <label>Цвет:</label>
-          <input id="newBankColor" type="color" value="#764ba2">
+          <input id="newBankColor" type="color" value="#8b5cf6">
           <button onclick="addNewBank()">Добавить</button>
         </div>
       </div>
@@ -191,7 +192,7 @@
 
   <div class="panel" style="margin-top: 20px;">
     <h2>💾 Резервная копия</h2>
-    <p style="font-size:0.9em;color:#666;margin-top:0;">
+    <p style="font-size:0.9em;color:#94a3b8;margin-top:0;">
       Сохрани все карты, банки и синонимы в один файл. Пригодится, если переустанавливаешь браузер, переезжаешь на другое устройство или просто хочешь подстраховаться.
     </p>
     <button onclick="exportData()">📥 Экспорт в JSON</button>
@@ -270,14 +271,14 @@
   function getAllBanks() { return { ...DEFAULT_BANKS, ...loadUserBanks() }; }
 
   function getBankColor(bankName) {
-    if (!bankName) return '#764ba2';
+    if (!bankName) return '#8b5cf6';
     const banks = getAllBanks();
     if (banks[bankName]) return banks[bankName];
     const lower = bankName.toLowerCase();
     for (const [name, color] of Object.entries(banks)) {
       if (name.toLowerCase() === lower) return color;
     }
-    return '#764ba2';
+    return '#8b5cf6';
   }
 
   function getContrastColor(hex) {
@@ -343,7 +344,7 @@
       const normalized = normalizeBankName(c.bank);
       if (normalized !== c.bank) { c.bank = normalized; changed = true; }
       if (!defaultNames.includes(c.bank) && !userBanks[c.bank]) {
-        userBanks[c.bank] = '#764ba2';
+        userBanks[c.bank] = '#8b5cf6';
         changed = true;
       }
     });
@@ -420,7 +421,7 @@
       if (!merged[c]) merged[c] = [];
       vs.forEach(v => { if (!merged[c].includes(v)) merged[c].push(v); });
     });
-    if (Object.keys(merged).length === 0) { el.innerHTML = '<div style="color:#999;">Нет синонимов</div>'; return; }
+    if (Object.keys(merged).length === 0) { el.innerHTML = '<div style="color:#64748b;">Нет синонимов</div>'; return; }
     el.innerHTML = Object.entries(merged).map(([c, vs]) =>
       `<div class="syn-item"><span class="canon">${escapeHtml(c)}</span>
         <span class="variants">← ${vs.map(v => escapeHtml(v)).join(', ')}</span></div>`
@@ -589,7 +590,7 @@
     });
 
     if (matches.length === 0) {
-      resultEl.innerHTML = '<div style="color:#e67e22;">Нет карт с этой категорией</div>';
+      resultEl.innerHTML = '<div style="color:#fbbf24;">Нет карт с этой категорией</div>';
       resultEl.classList.add('show');
       return;
     }
@@ -616,7 +617,7 @@
     }
 
     if (others.length) {
-      html += '<div style="margin-top:12px;font-size:0.9em;color:#666;"><strong>Альтернативы:</strong><br>' +
+      html += '<div style="margin-top:12px;font-size:0.9em;color:#94a3b8;"><strong>Альтернативы:</strong><br>' +
         others.map(m => {
           const mark = m.status === 'outdated' ? ' ⚠️' : (m.status === 'future' ? ' ⏳' : '');
           return `• ${escapeHtml(m.card.bank)} ${escapeHtml(m.card.name)} — ${m.percent}%${mark}`;
@@ -764,7 +765,7 @@
     const applyBtn = document.getElementById('applyParsedBtn');
 
     if (items.length === 0) {
-      preview.innerHTML = '<div style="color:#e74c3c;">Не удалось распознать ни одной пары «категория + процент».<br>Попробуй выделить текст точнее или добавь вручную.</div>';
+      preview.innerHTML = '<div style="color:#fca5a5;">Не удалось распознать ни одной пары «категория + процент».<br>Попробуй выделить текст точнее или добавь вручную.</div>';
       preview.classList.add('show');
       applyBtn.style.display = 'none';
       return;
@@ -772,16 +773,16 @@
 
     let html = `<div><strong>Распознано ${items.length} категорий:</strong></div>`;
     if (parsedPeriod && parsedPeriod.month) {
-      html += `<div style="margin:4px 0;color:#2980b9;">Период: <strong>${MONTHS[parsedPeriod.month - 1]} ${parsedPeriod.year}</strong></div>`;
+      html += `<div style="margin:4px 0;color:#60a5fa;">Период: <strong>${MONTHS[parsedPeriod.month - 1]} ${parsedPeriod.year}</strong></div>`;
     } else {
-      html += `<div style="margin:4px 0;color:#999;font-size:0.9em;">Месяц не распознан — будет установлен текущий.</div>`;
+      html += `<div style="margin:4px 0;color:#64748b;font-size:0.9em;">Месяц не распознан — будет установлен текущий.</div>`;
     }
     if (mode === 'two-block') {
       html += '<div class="warn">⚠️ Названия и проценты были двумя отдельными блоками — я склеил их по порядку. Проверь, что пары совпадают!</div>';
     }
     items.forEach((p, i) => {
       const orig = p.originalName && p.originalName !== p.name
-        ? ` <span style="color:#999;">(было: ${escapeHtml(p.originalName)})</span>` : '';
+        ? ` <span style="color:#64748b;">(было: ${escapeHtml(p.originalName)})</span>` : '';
       html += `<div class="item">${i+1}. ${escapeHtml(p.name)}${orig} — <strong>${p.percent}%</strong></div>`;
     });
 
@@ -790,7 +791,7 @@
       if (card) {
         const periodText = (parsedPeriod && parsedPeriod.month)
           ? `${MONTHS[parsedPeriod.month - 1]} ${parsedPeriod.year}` : 'текущий';
-        html += `<div class="warn" style="background:#e8f4ff;color:#0d5c99;">✏️ Эти категории заменят текущие у карты «${escapeHtml(card.bank)} ${escapeHtml(card.name)}». Период: ${periodText}.</div>`;
+        html += `<div class="warn" style="background:#0c2340;color:#93c5fd;">✏️ Эти категории заменят текущие у карты «${escapeHtml(card.bank)} ${escapeHtml(card.name)}». Период: ${periodText}.</div>`;
       }
       applyBtn.textContent = 'Обновить карту';
     } else {
@@ -891,7 +892,7 @@
                     `Отмена — ничего не менять`;
 
         if (!confirm(msg)) {
-          statusEl.innerHTML = '<span style="color:#999;">Импорт отменён</span>';
+          statusEl.innerHTML = '<span style="color:#64748b;">Импорт отменён</span>';
           event.target.value = '';
           return;
         }
@@ -925,16 +926,16 @@
         populateBankSelect();
         render();
 
-        statusEl.innerHTML = `<span style="color:#27ae60;">✓ Импортировано ${cardsCount} карт успешно</span>`;
+        statusEl.innerHTML = `<span style="color:#4ade80;">✓ Импортировано ${cardsCount} карт успешно</span>`;
         setTimeout(() => { statusEl.innerHTML = ''; }, 5000);
       } catch (err) {
-        statusEl.innerHTML = `<span style="color:#e74c3c;">Ошибка: ${escapeHtml(err.message)}</span>`;
+        statusEl.innerHTML = `<span style="color:#fca5a5;">Ошибка: ${escapeHtml(err.message)}</span>`;
       } finally {
         event.target.value = '';
       }
     };
     reader.onerror = () => {
-      statusEl.innerHTML = '<span style="color:#e74c3c;">Не удалось прочитать файл</span>';
+      statusEl.innerHTML = '<span style="color:#fca5a5;">Не удалось прочитать файл</span>';
       event.target.value = '';
     };
     reader.readAsText(file);
