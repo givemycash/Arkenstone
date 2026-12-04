@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оптимальная карта — кэшбэк-помощник</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh; padding: 20px; color: #1a1a2e;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { color: white; text-align: center; margin: 20px 0 6px; }
+  .current-period { text-align: center; color: white; opacity: 0.85; margin-bottom: 24px; font-size: 0.95em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+  h2 { margin-top: 0; font-size: 1.2em; }
+  label { display: block; margin: 12px 0 4px; font-size: 0.9em; color: #555; }
+  input, select, textarea, button {
+    font-family: inherit; font-size: 1em; width: 100%;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid #ddd;
+  }
+  textarea { min-height: 140px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #764ba2; }
+  button { background: #764ba2; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 12px; transition: background 0.2s; }
+  button:hover { background: #5a3a7a; }
+  button.secondary { background: #eee; color: #333; }
+  button.secondary:hover { background: #ddd; }
+  button.danger { background: #e74c3c; padding: 6px 12px; width: auto; font-size: 0.85em; margin: 0; }
+  button.danger:hover { background: #c0392b; }
+  button.small { padding: 6px 12px; font-size: 0.85em; width: auto; }
+  .category-row { display: flex; gap: 8px; margin-top: 8px; }
+  .category-row input:first-child { flex: 2; }
+  .category-row input:nth-child(2) { flex: 1; max-width: 90px; }
+  .category-row button { width: auto; padding: 10px 14px; margin: 0; }
+  .period-row { display: flex; gap: 8px; }
+  .period-row select { flex: 1; }
+  .period-row input { flex: 0 0 110px; }
+
+  .bank-avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 9px;
+    font-weight: 700; font-size: 0.95em;
+    margin-right: 8px; vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .bank-row { display: flex; align-items: center; }
+  .bank-row .bank-name { font-weight: 700; }
+
+  #newBankForm {
+    margin-top: 8px; padding: 12px; background: #f9f9f9;
+    border-radius: 8px; border: 1px solid #eee;
+  }
+  #newBankForm .color-row {
+    display: flex; gap: 8px; align-items: center; margin-top: 8px;
+  }
+  #newBankForm .color-row label { margin: 0; flex: 0 0 auto; font-size: 0.85em; }
+  #newBankForm .color-row input[type="color"] {
+    width: 56px; height: 40px; padding: 3px; flex: 0 0 auto;
+  }
+  #newBankForm .color-row button { margin: 0; flex: 1; }
+
+  .cards-list { margin-top: 20px; }
+  .card-item {
+    border: 1px solid #eee; border-radius: 10px; padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    transition: background 0.2s;
+  }
+  .card-item.outdated { border-color: #f5b7b1; background: #fff5f5; }
+  .card-item.future { border-color: #f7d68a; background: #fffaf0; }
+  .card-item .info { flex: 1; min-width: 0; }
+  .card-item .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cat-badge { background: #f0eaff; color: #5a3a7a; padding: 3px 8px; border-radius: 6px; font-size: 0.85em; }
+  .period-badge { display: inline-block; padding: 2px 9px; border-radius: 5px; font-size: 0.82em; margin-top: 4px; font-weight: 600; }
+  .period-badge.active { background: #d4edda; color: #1e7e34; }
+  .period-badge.outdated { background: #f8d7da; color: #c0392b; }
+  .period-badge.future { background: #fff3cd; color: #856404; }
+  .card-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .card-actions button { margin: 0; }
+
+  .result { margin-top: 16px; padding: 16px; border-radius: 10px; background: #f5fff5; border: 2px solid #2ecc71; display: none; }
+  .result.show { display: block; }
+  .result .best { font-size: 1.3em; font-weight: 700; color: #27ae60; }
+  .result .pct { color: #27ae60; font-weight: 600; }
+  .result .warn-box { background: #fff5f5; border-left: 4px solid #e74c3c; padding: 10px; margin-top: 10px; color: #c0392b; border-radius: 6px; font-size: 0.9em; }
+  .result .future-box { background: #fffaf0; border-left: 4px solid #f39c12; padding: 10px; margin-top: 10px; color: #856404; border-radius: 6px; font-size: 0.9em; }
+
+  .ocr-hint { font-size: 0.85em; color: #666; margin-top: 6px; line-height: 1.4; }
+  .parsed-preview { margin-top: 12px; font-size: 0.9em; color: #333; background: #f9f9f9; padding: 12px; border-radius: 8px; display: none; }
+  .parsed-preview.show { display: block; }
+  .parsed-preview .item { padding: 4px 0; border-bottom: 1px solid #eee; }
+  .parsed-preview .item:last-child { border: none; }
+  .warn { background: #fff8e1; color: #8a6d3b; padding: 8px 10px; border-radius: 6px; font-size: 0.85em; margin: 8px 0; }
+
+  .edit-banner {
+    display: none; background: #e8f4ff; color: #0d5c99;
+    padding: 12px; border-radius: 8px; margin-bottom: 12px;
+    border-left: 4px solid #3498db; font-size: 0.9em;
+  }
+  .edit-banner.show { display: block; }
+  .edit-banner button { display: inline-block; width: auto; margin-left: 8px; }
+
+  details { margin: 16px 0 0; padding: 12px 16px; border: 1px solid #eee; border-radius: 10px; background: #fafafa; }
+  details summary { cursor: pointer; font-weight: 600; color: #555; font-size: 0.95em; }
+  details[open] summary { margin-bottom: 8px; }
+  .syn-item { padding: 6px 0; font-size: 0.9em; color: #333; border-bottom: 1px solid #eee; }
+  .syn-item:last-of-type { border: none; }
+  .syn-item .canon { font-weight: 600; color: #5a3a7a; }
+  .syn-item .variants { color: #666; font-size: 0.9em; margin-left: 4px; }
+  .empty { color: #999; font-style: italic; padding: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💳 Оптимальная карта</h1>
+  <div class="current-period">Сейчас: <strong id="currentPeriodLabel">—</strong></div>
+
+  <div class="panel" style="margin-bottom: 20px;">
+    <h2>📋 Импорт из текста (со скриншота)</h2>
+    <div id="editBanner" class="edit-banner"></div>
+    <p class="ocr-hint">
+      1. Сделай скриншот категорий в банковском приложении.<br>
+      2. Открой скриншот в «Фото», выдели текст → «Копировать».<br>
+      3. Вставь скопированный текст в поле ниже и нажми «Разобрать».
+    </p>
+    <label>Вставь сюда текст со скриншота</label>
+    <textarea id="ocrInput" placeholder="Вставь сюда скопированный текст…"></textarea>
+    <button onclick="parseText()">Разобрать текст</button>
+    <button class="secondary" onclick="clearOcr()">Очистить</button>
+    <div id="parsedPreview" class="parsed-preview"></div>
+    <button id="applyParsedBtn" style="display:none;" onclick="applyParsed()">Заполнить форму карты</button>
+
+    <details>
+      <summary>🔗 Синонимы категорий (что с чем склеивается)</summary>
+      <div id="synonymsList"></div>
+      <label>Каноническое название (главное)</label>
+      <input id="synCanonical" placeholder="Например: ЖКХ">
+      <label>Варианты через запятую</label>
+      <input id="synVariants" placeholder="Например: жку, коммунальные услуги, оплата ЖКУ">
+      <button class="small" onclick="addSynonym()">Добавить синоним</button>
+      <button class="small secondary" onclick="renormalizeAllCards()">Применить синонимы ко всем картам</button>
+    </details>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Добавить карту</h2>
+      <label>Банк</label>
+      <select id="bankSelect"></select>
+      <button class="small secondary" onclick="toggleNewBankForm()" style="margin-top: 6px;">+ Свой банк</button>
+      <div id="newBankForm" style="display: none;">
+        <input id="newBankName" placeholder="Название банка">
+        <div class="color-row">
+          <label>Цвет:</label>
+          <input id="newBankColor" type="color" value="#764ba2">
+          <button onclick="addNewBank()">Добавить</button>
+        </div>
+      </div>
+
+      <label>Название карты</label>
+      <input id="cardName" placeholder="Например: Black">
+      <label>Период действия (месяц/год)</label>
+      <div class="period-row">
+        <select id="cardMonth"></select>
+        <input type="number" id="cardYear" min="2020" max="2100">
+      </div>
+      <label>Категории кэшбэка</label>
+      <div id="categoriesList"></div>
+      <button class="secondary" onclick="addCategoryRow()">+ Добавить категорию</button>
+      <button onclick="saveCard()">Сохранить карту</button>
+    </div>
+
+    <div class="panel">
+      <h2>Какая карта выгоднее?</h2>
+      <label>Категория покупки</label>
+      <select id="purchaseCategory"><option value="">— выбери категорию —</option></select>
+      <button onclick="findBest()">Найти лучшую карту</button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 20px;">
+    <h2>Мои карты</h2>
+    <div id="cardsList" class="cards-list"></div>
+  </div>
+
+  <div class="panel" style="margin-top: 20px;">
+    <h2>💾 Резервная копия</h2>
+    <p style="font-size:0.9em;color:#666;margin-top:0;">
+      Сохрани все карты, банки и синонимы в один файл. Пригодится, если переустанавливаешь браузер, переезжаешь на другое устройство или просто хочешь подстраховаться.
+    </p>
+    <button onclick="exportData()">📥 Экспорт в JSON</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">📤 Импорт из JSON</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importData(event)">
+    <div id="importStatus" style="margin-top:12px;font-size:0.9em;"></div>
+  </div>
+</div>
+
+<script>
+  // ============ КОНСТАНТЫ ============
+  const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+  const DEFAULT_BANKS = {
+    'Т-Банк': '#FFDD2D',
+    'Сбер': '#21A038',
+    'Альфа-Банк': '#EF3124',
+    'ВТБ': '#0A2896',
+    'Газпромбанк': '#09519F',
+    'Райффайзен': '#FFED00',
+    'Открытие': '#00A3E0',
+    'Росбанк': '#C41230',
+    'Совкомбанк': '#EF3E42',
+    'Россельхозбанк': '#008C44',
+    'МТС Банк': '#E30611',
+    'Озон Банк': '#005BFF',
+    'Яндекс Банк': '#FC3F1D',
+    'Уралсиб': '#0077C8',
+    'Промсвязьбанк': '#002E5E',
+    'Почта Банк': '#0F4C8B',
+    'Хоум Кредит': '#FF6600',
+    'ДОМ.РФ': '#003C8F',
+    'Ак Барс': '#009E4F',
+    'Банк Санкт-Петербург': '#003C71',
+    'Росгосстрах Банк': '#FFD600',
+    'РНКБ': '#00A0DF',
+    'Абсолют Банк': '#FF6E00',
+    'Возрождение': '#0055A5',
+    'МКБ': '#DA291C',
+    'Юникредит': '#E30613',
+    'Русский Стандарт': '#004C97',
+  };
+
+  const BANK_ALIASES = {
+    'озон': 'Озон Банк',
+    'озон банк': 'Озон Банк',
+    'ozon': 'Озон Банк',
+    'ozon bank': 'Озон Банк',
+    'тинькофф': 'Т-Банк',
+    'тинькофф банк': 'Т-Банк',
+    'tinkoff': 'Т-Банк',
+    'tinkoff bank': 'Т-Банк',
+    'т банк': 'Т-Банк',
+    'т-банк': 'Т-Банк',
+    't-bank': 'Т-Банк',
+    'tbank': 'Т-Банк',
+  };
+
+  function normalizeBankName(name) {
+    const key = String(name || '').toLowerCase().trim();
+    return BANK_ALIASES[key] || String(name || '').trim();
+  }
+
+  // ============ СОСТОЯНИЕ ============
+  let state = { cards: [] };
+  let parsedData = [];
+  let parsedPeriod = null;
+  let editingCardId = null;
+
+  // ============ БАНКИ ============
+  function loadUserBanks() {
+    try { return JSON.parse(localStorage.getItem('userBanks') || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveUserBanks(banks) { localStorage.setItem('userBanks', JSON.stringify(banks)); }
+  function getAllBanks() { return { ...DEFAULT_BANKS, ...loadUserBanks() }; }
+
+  function getBankColor(bankName) {
+    if (!bankName) return '#764ba2';
+    const banks = getAllBanks();
+    if (banks[bankName]) return banks[bankName];
+    const lower = bankName.toLowerCase();
+    for (const [name, color] of Object.entries(banks)) {
+      if (name.toLowerCase() === lower) return color;
+    }
+    return '#764ba2';
+  }
+
+  function getContrastColor(hex) {
+    const c = String(hex).replace('#', '');
+    if (c.length !== 6) return '#fff';
+    const r = parseInt(c.substr(0, 2), 16);
+    const g = parseInt(c.substr(2, 2), 16);
+    const b = parseInt(c.substr(4, 2), 16);
+    const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luma > 0.65 ? '#1a1a2e' : '#fff';
+  }
+
+  function bankAvatarHtml(bankName) {
+    const color = getBankColor(bankName);
+    const contrast = getContrastColor(color);
+    const initial = (bankName || '?').charAt(0).toUpperCase();
+    return `<span class="bank-avatar" style="background:${color};color:${contrast}">${escapeHtml(initial)}</span>`;
+  }
+
+  function populateBankSelect() {
+    const sel = document.getElementById('bankSelect');
+    const current = sel.value;
+    const banks = getAllBanks();
+    const names = Object.keys(banks).sort((a, b) => a.localeCompare(b, 'ru'));
+    sel.innerHTML = '<option value="">— выбери банк —</option>' +
+      names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    sel.value = current;
+  }
+
+  function toggleNewBankForm() {
+    const form = document.getElementById('newBankForm');
+    const isHidden = form.style.display === 'none' || !form.style.display;
+    form.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) document.getElementById('newBankName').focus();
+  }
+
+  function addNewBank() {
+    const rawName = document.getElementById('newBankName').value.trim();
+    const color = document.getElementById('newBankColor').value;
+    if (!rawName) { alert('Введи название банка'); return; }
+
+    const name = normalizeBankName(rawName);
+    if (getAllBanks()[name]) {
+      alert(`Банк «${name}» уже есть в списке${name !== rawName ? ` (ты ввёл: «${rawName}»)` : ''}.`);
+      return;
+    }
+    const userBanks = loadUserBanks();
+    userBanks[name] = color;
+    saveUserBanks(userBanks);
+    populateBankSelect();
+    document.getElementById('bankSelect').value = name;
+    document.getElementById('newBankName').value = '';
+    toggleNewBankForm();
+  }
+
+  function migrateBanks() {
+    const defaultNames = Object.keys(DEFAULT_BANKS);
+    const userBanks = loadUserBanks();
+    let changed = false;
+
+    state.cards.forEach(c => {
+      if (!c.bank) return;
+      const normalized = normalizeBankName(c.bank);
+      if (normalized !== c.bank) { c.bank = normalized; changed = true; }
+      if (!defaultNames.includes(c.bank) && !userBanks[c.bank]) {
+        userBanks[c.bank] = '#764ba2';
+        changed = true;
+      }
+    });
+
+    for (const key of Object.keys(userBanks)) {
+      const normalized = normalizeBankName(key);
+      if (normalized !== key) {
+        if (defaultNames.includes(normalized) || userBanks[normalized]) {
+          delete userBanks[key];
+        } else {
+          userBanks[normalized] = userBanks[key];
+          delete userBanks[key];
+        }
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      saveUserBanks(userBanks);
+      persist();
+    }
+  }
+
+  // ============ СИНОНИМЫ ============
+  const DEFAULT_SYNONYMS = {
+    'ЖКХ': ['жкх', 'жку', 'жкх и жку', 'жкх/жку', 'оплата коммунальных услуг', 'коммунальные услуги', 'жку в втб онлайн', 'жкх в втб онлайн'],
+    'АЗС': ['азс', 'топливо', 'топливо в городе', 'бензин', 'заправки', 'заправка', 'автозаправки'],
+  };
+  let SYNONYM_MAP = {};
+
+  function buildSynonymMap() {
+    SYNONYM_MAP = {};
+    const add = (canonical, variants) => {
+      SYNONYM_MAP[canonical.toLowerCase().trim()] = canonical;
+      variants.forEach(v => {
+        const k = String(v).toLowerCase().trim();
+        if (k) SYNONYM_MAP[k] = canonical;
+      });
+    };
+    Object.entries(DEFAULT_SYNONYMS).forEach(([c, vs]) => add(c, vs));
+    const custom = localStorage.getItem('customSynonyms');
+    if (custom) {
+      try { Object.entries(JSON.parse(custom)).forEach(([c, vs]) => add(c, vs)); } catch (e) {}
+    }
+  }
+
+  function normalizeCategory(name) {
+    const key = String(name || '').toLowerCase().trim();
+    if (!key) return '';
+    return SYNONYM_MAP[key] || String(name).trim();
+  }
+
+  function addSynonym() {
+    const canonical = document.getElementById('synCanonical').value.trim();
+    const variantsRaw = document.getElementById('synVariants').value.trim();
+    if (!canonical || !variantsRaw) { alert('Заполни оба поля'); return; }
+    const variants = variantsRaw.split(',').map(v => v.trim()).filter(Boolean);
+    const custom = JSON.parse(localStorage.getItem('customSynonyms') || '{}');
+    if (!custom[canonical]) custom[canonical] = [];
+    variants.forEach(v => { if (!custom[canonical].includes(v)) custom[canonical].push(v); });
+    localStorage.setItem('customSynonyms', JSON.stringify(custom));
+    buildSynonymMap();
+    renderSynonyms();
+    document.getElementById('synCanonical').value = '';
+    document.getElementById('synVariants').value = '';
+  }
+
+  function renderSynonyms() {
+    const el = document.getElementById('synonymsList');
+    const custom = JSON.parse(localStorage.getItem('customSynonyms') || '{}');
+    const merged = {};
+    Object.entries(DEFAULT_SYNONYMS).forEach(([c, vs]) => { merged[c] = [...vs]; });
+    Object.entries(custom).forEach(([c, vs]) => {
+      if (!merged[c]) merged[c] = [];
+      vs.forEach(v => { if (!merged[c].includes(v)) merged[c].push(v); });
+    });
+    if (Object.keys(merged).length === 0) { el.innerHTML = '<div style="color:#999;">Нет синонимов</div>'; return; }
+    el.innerHTML = Object.entries(merged).map(([c, vs]) =>
+      `<div class="syn-item"><span class="canon">${escapeHtml(c)}</span>
+        <span class="variants">← ${vs.map(v => escapeHtml(v)).join(', ')}</span></div>`
+    ).join('');
+  }
+
+  function renormalizeAllCards() {
+    if (state.cards.length === 0) { alert('Нет карт для обработки'); return; }
+    if (!confirm('Применить синонимы ко всем сохранённым картам? Дубли по одной категории будут слиты (останется максимальный процент).')) return;
+    state.cards.forEach(card => {
+      card.categories.forEach(c => { c.name = normalizeCategory(c.name); });
+      const map = new Map();
+      card.categories.forEach(c => {
+        const key = c.name.toLowerCase();
+        if (!map.has(key) || map.get(key).percent < c.percent) map.set(key, c);
+      });
+      card.categories = [...map.values()];
+    });
+    persist(); render();
+    alert('Готово.');
+  }
+
+  // ============ ПЕРИОД ============
+  function getNow() { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1 }; }
+  function cardKeyVal(c) { return c.year * 12 + c.month; }
+  function nowKeyVal() { const n = getNow(); return n.year * 12 + n.month; }
+
+  function getCardStatus(card) {
+    const ck = cardKeyVal(card), nk = nowKeyVal();
+    if (ck === nk) return 'active';
+    if (ck < nk) return 'outdated';
+    return 'future';
+  }
+
+  function formatPeriod(card) { return `${MONTHS[card.month - 1]} ${card.year}`; }
+
+  function populateMonthSelect() {
+    const sel = document.getElementById('cardMonth');
+    sel.innerHTML = MONTHS.map((name, i) => `<option value="${i + 1}">${name}</option>`).join('');
+    const n = getNow();
+    sel.value = n.month;
+    document.getElementById('cardYear').value = n.year;
+    document.getElementById('currentPeriodLabel').textContent = `${MONTHS[n.month - 1]} ${n.year}`;
+  }
+
+  // ============ ЗАГРУЗКА/СОХРАНЕНИЕ ============
+  function load() {
+    const saved = localStorage.getItem('optimalCardState');
+    if (saved) { try { state = JSON.parse(saved); } catch (e) { state = { cards: [] }; } }
+    const n = getNow();
+    state.cards.forEach(c => {
+      if (!c.year || !c.month) { c.year = n.year; c.month = n.month; }
+    });
+  }
+  function persist() { localStorage.setItem('optimalCardState', JSON.stringify(state)); }
+
+  // ============ ФОРМА КАРТЫ ============
+  function addCategoryRow(name = '', percent = '') {
+    const container = document.getElementById('categoriesList');
+    const row = document.createElement('div');
+    row.className = 'category-row';
+    row.innerHTML = `
+      <input placeholder="Категория" value="${escapeHtml(name)}">
+      <input type="number" placeholder="%" min="0" max="100" step="0.1" value="${percent}">
+      <button class="danger" onclick="this.parentElement.remove()">✕</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function saveCard() {
+    const bank = document.getElementById('bankSelect').value;
+    const cardName = document.getElementById('cardName').value.trim();
+    const year = parseInt(document.getElementById('cardYear').value);
+    const month = parseInt(document.getElementById('cardMonth').value);
+    if (!bank) { alert('Выбери банк'); return; }
+    if (!year || year < 2020 || year > 2100) { alert('Проверь год'); return; }
+
+    const rows = document.querySelectorAll('#categoriesList .category-row');
+    const categories = [];
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      const rawName = inputs[0].value.trim();
+      const percent = parseFloat(inputs[1].value);
+      if (rawName && !isNaN(percent)) {
+        categories.push({ name: normalizeCategory(rawName), percent });
+      }
+    });
+    if (categories.length === 0) { alert('Добавь хотя бы одну категорию с процентом'); return; }
+
+    const map = new Map();
+    categories.forEach(c => {
+      const key = c.name.toLowerCase();
+      if (!map.has(key) || map.get(key).percent < c.percent) map.set(key, c);
+    });
+    const finalCats = [...map.values()];
+
+    state.cards.push({
+      id: Date.now().toString(),
+      bank, name: cardName || '—',
+      year, month,
+      categories: finalCats
+    });
+    persist(); render();
+
+    document.getElementById('bankSelect').value = '';
+    document.getElementById('cardName').value = '';
+    document.getElementById('categoriesList').innerHTML = '';
+    addCategoryRow();
+    const n = getNow();
+    document.getElementById('cardMonth').value = n.month;
+    document.getElementById('cardYear').value = n.year;
+  }
+
+  function deleteCard(id) {
+    if (!confirm('Удалить эту карту?')) return;
+    state.cards = state.cards.filter(c => c.id !== id);
+    persist(); render();
+  }
+
+  // ============ РЕЖИМ РЕДАКТИРОВАНИЯ ============
+  function startEditCard(id) {
+    const card = state.cards.find(c => c.id === id);
+    if (!card) return;
+    editingCardId = id;
+    const banner = document.getElementById('editBanner');
+    banner.classList.add('show');
+    banner.innerHTML = `
+      <span>✏️ Обновление: <strong>${escapeHtml(card.bank)} ${escapeHtml(card.name)}</strong> (сейчас: ${formatPeriod(card)})</span>
+      <button class="small secondary" onclick="cancelEditCard()">Отмена</button>
+    `;
+    document.getElementById('ocrInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('ocrInput').focus();
+  }
+
+  function cancelEditCard() {
+    editingCardId = null;
+    const banner = document.getElementById('editBanner');
+    banner.classList.remove('show');
+    banner.innerHTML = '';
+    clearOcr();
+  }
+
+  function renewMonth(id) {
+    const card = state.cards.find(c => c.id === id);
+    if (!card) return;
+    const n = getNow();
+    if (!confirm(`Продлить действие карты «${card.bank} ${card.name}» до ${MONTHS[n.month - 1]} ${n.year}?\nКатегории и проценты останутся прежними.`)) return;
+    card.year = n.year;
+    card.month = n.month;
+    persist(); render();
+  }
+
+  // ============ ПОИСК ЛУЧШЕЙ КАРТЫ ============
+  function findBest() {
+    const cat = document.getElementById('purchaseCategory').value;
+    const resultEl = document.getElementById('result');
+    if (!cat) { resultEl.classList.remove('show'); return; }
+
+    const matches = [];
+    state.cards.forEach(card => {
+      card.categories.forEach(c => {
+        if (c.name.toLowerCase() === cat.toLowerCase()) {
+          matches.push({ card, percent: c.percent, status: getCardStatus(card) });
+        }
+      });
+    });
+
+    if (matches.length === 0) {
+      resultEl.innerHTML = '<div style="color:#e67e22;">Нет карт с этой категорией</div>';
+      resultEl.classList.add('show');
+      return;
+    }
+
+    const rank = { active: 0, future: 1, outdated: 2 };
+    matches.sort((a, b) => rank[a.status] - rank[b.status] || b.percent - a.percent);
+
+    const best = matches[0];
+    const others = matches.slice(1);
+    const statusLabel = {
+      active: `<span class="period-badge active">✓ Актуально · ${formatPeriod(best.card)}</span>`,
+      future: `<span class="period-badge future">⏳ ${formatPeriod(best.card)}</span>`,
+      outdated: `<span class="period-badge outdated">⚠️ Устарело · ${formatPeriod(best.card)}</span>`
+    };
+
+    let html = `<div class="best">${bankAvatarHtml(best.card.bank)}${escapeHtml(best.card.bank)} ${escapeHtml(best.card.name)}</div>`;
+    html += `<div>Кэшбэк: <span class="pct">${best.percent}%</span></div>`;
+    html += `<div style="margin-top:6px;">${statusLabel[best.status]}</div>`;
+
+    if (best.status === 'outdated') {
+      html += `<div class="warn-box">⚠️ <strong>Категории этой карты устарели.</strong> Обнови месяц или категории — иначе данные могут не соответствовать реальным условиям банка.</div>`;
+    } else if (best.status === 'future') {
+      html += `<div class="future-box">⏳ Категория начнёт действовать с ${formatPeriod(best.card)}. Сейчас эти условия ещё не работают.</div>`;
+    }
+
+    if (others.length) {
+      html += '<div style="margin-top:12px;font-size:0.9em;color:#666;"><strong>Альтернативы:</strong><br>' +
+        others.map(m => {
+          const mark = m.status === 'outdated' ? ' ⚠️' : (m.status === 'future' ? ' ⏳' : '');
+          return `• ${escapeHtml(m.card.bank)} ${escapeHtml(m.card.name)} — ${m.percent}%${mark}`;
+        }).join('<br>') + '</div>';
+    }
+
+    resultEl.innerHTML = html;
+    resultEl.classList.add('show');
+  }
+
+  // ============ ПАРСИНГ ТЕКСТА ============
+  const NOISE_START = ['перейти','подробнее','выбрано','можно выбрать','выгода','категории','повышенный','ваши категории','условия действуют','кешбэк','кэшбэк','баллдёж'];
+  const NAME_STOPWORDS = ['до','от','на','в','с','по','и','или','а','но','из','за','для','у','о','об'];
+
+  function monthFromWord(w) {
+    const stems = { 'январ': 1, 'феврал': 2, 'март': 3, 'апрел': 4, 'май': 5, 'мая': 5, 'мае': 5,
+      'июн': 6, 'июл': 7, 'август': 8, 'сентябр': 9, 'октябр': 10, 'ноябр': 11, 'декабр': 12 };
+    for (const [k, v] of Object.entries(stems)) if (w.startsWith(k)) return v;
+    return null;
+  }
+
+  function detectMonthAndYear(text) {
+    const now = new Date();
+    let month = null, year = now.getFullYear();
+    const monthYearRe = /(январ[ья]|феврал[ья]|март[а]?|апрел[ья]|ма[йяе]|июн[ья]|июл[ья]|август[а]?|сентябр[ья]|октябр[ья]|ноябр[ья]|декабр[ья])(?:\s+(\d{4}))?/i;
+    const m = text.match(monthYearRe);
+    if (m) {
+      month = monthFromWord(m[1].toLowerCase());
+      if (m[2]) year = parseInt(m[2]);
+    }
+    if (month === null) {
+      const d = text.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      if (d) {
+        const mon = parseInt(d[2]);
+        if (mon >= 1 && mon <= 12) month = mon;
+      }
+    }
+    return { month, year };
+  }
+
+  function isNoiseLine(line) {
+    const low = line.toLowerCase().trim();
+    if (NOISE_START.some(w => low.startsWith(w))) return true;
+    if (/^\d{2}\.\d{2}\.\d{4}$/.test(line)) return true;
+    if (/^[\d\s.,]+[₽р.]?$/i.test(line)) return true;
+    if (/^из\s+\d/i.test(line)) return true;
+    if (/^[^\wа-яё]+$/i.test(line)) return true;
+    return false;
+  }
+  function cleanName(name) {
+    let n = name.trim();
+    n = n.replace(/^[+\-–—:."'«»()\s]+/, '');
+    n = n.replace(/[+\-–—:."'«»()\s]+$/, '');
+    return n.trim();
+  }
+  function isValidName(name) {
+    if (!name || name.length < 2) return false;
+    if (!/[а-яё]/i.test(name)) return false;
+    const low = name.toLowerCase();
+    if (NAME_STOPWORDS.includes(low)) return false;
+    if (/^[\d\s.,₽р.]+$/i.test(name)) return false;
+    if (low.startsWith('кешбэк') || low.startsWith('кэшбэк')) return false;
+    if (low.includes('баллдёж')) return false;
+    return true;
+  }
+  function isValidPercent(p) { return !isNaN(p) && p >= 0 && p <= 100; }
+
+  function parseText() {
+    const raw = document.getElementById('ocrInput').value;
+    if (!raw.trim()) { alert('Вставь текст'); return; }
+
+    parsedPeriod = detectMonthAndYear(raw);
+    const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+    const purePercentRe = /^\+?\s*(\d+(?:[.,]\d+)?)\s*%$/;
+    const percentFirstRe = /^\+?\s*(\d+(?:[.,]\d+)?)\s*%\s+(.+)$/;
+    const nameFirstRe = /^(.+?)\s*[—–:-]?\s*(\d+(?:[.,]\d+)?)\s*%$/;
+
+    const purePercents = [];
+    const nameCands = [];
+    const inlineLines = [];
+
+    lines.forEach((line, idx) => {
+      const pp = line.match(purePercentRe);
+      if (pp) { purePercents.push({ idx, percent: parseFloat(pp[1].replace(',', '.')) }); return; }
+
+      const pf = line.match(percentFirstRe);
+      if (pf) {
+        const percent = parseFloat(pf[1].replace(',', '.'));
+        const rawName = cleanName(pf[2]);
+        if (isValidName(rawName) && isValidPercent(percent)) {
+          inlineLines.push({ name: normalizeCategory(rawName), originalName: rawName, percent });
+        }
+        return;
+      }
+      const nf = line.match(nameFirstRe);
+      if (nf) {
+        const rawName = cleanName(nf[1]);
+        const percent = parseFloat(nf[2].replace(',', '.'));
+        if (isValidName(rawName) && isValidPercent(percent)) {
+          inlineLines.push({ name: normalizeCategory(rawName), originalName: rawName, percent });
+        }
+        return;
+      }
+      if (!isNoiseLine(line)) {
+        const rawName = cleanName(line);
+        if (isValidName(rawName) && rawName.length <= 60) nameCands.push({ idx, name: rawName });
+      }
+    });
+
+    let result = [];
+    let mode = '';
+
+    if (purePercents.length >= 2 && nameCands.length === purePercents.length) {
+      const lastNameIdx = Math.max(...nameCands.map(n => n.idx));
+      const firstPercentIdx = Math.min(...purePercents.map(p => p.idx));
+      if (lastNameIdx < firstPercentIdx) {
+        for (let i = 0; i < purePercents.length; i++) {
+          const raw = nameCands[i].name;
+          result.push({ name: normalizeCategory(raw), originalName: raw, percent: purePercents[i].percent });
+        }
+        mode = 'two-block';
+      }
+    }
+
+    if (result.length === 0 && inlineLines.length > 0) {
+      result = inlineLines.map(x => ({ name: x.name, originalName: x.originalName, percent: x.percent }));
+      mode = 'inline';
+    }
+
+    const seen = new Set();
+    result = result.filter(r => {
+      const key = r.name.toLowerCase() + '|' + r.percent;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    parsedData = result;
+    showParsedPreview(result, mode);
+  }
+
+  function showParsedPreview(items, mode) {
+    const preview = document.getElementById('parsedPreview');
+    const applyBtn = document.getElementById('applyParsedBtn');
+
+    if (items.length === 0) {
+      preview.innerHTML = '<div style="color:#e74c3c;">Не удалось распознать ни одной пары «категория + процент».<br>Попробуй выделить текст точнее или добавь вручную.</div>';
+      preview.classList.add('show');
+      applyBtn.style.display = 'none';
+      return;
+    }
+
+    let html = `<div><strong>Распознано ${items.length} категорий:</strong></div>`;
+    if (parsedPeriod && parsedPeriod.month) {
+      html += `<div style="margin:4px 0;color:#2980b9;">Период: <strong>${MONTHS[parsedPeriod.month - 1]} ${parsedPeriod.year}</strong></div>`;
+    } else {
+      html += `<div style="margin:4px 0;color:#999;font-size:0.9em;">Месяц не распознан — будет установлен текущий.</div>`;
+    }
+    if (mode === 'two-block') {
+      html += '<div class="warn">⚠️ Названия и проценты были двумя отдельными блоками — я склеил их по порядку. Проверь, что пары совпадают!</div>';
+    }
+    items.forEach((p, i) => {
+      const orig = p.originalName && p.originalName !== p.name
+        ? ` <span style="color:#999;">(было: ${escapeHtml(p.originalName)})</span>` : '';
+      html += `<div class="item">${i+1}. ${escapeHtml(p.name)}${orig} — <strong>${p.percent}%</strong></div>`;
+    });
+
+    if (editingCardId) {
+      const card = state.cards.find(c => c.id === editingCardId);
+      if (card) {
+        const periodText = (parsedPeriod && parsedPeriod.month)
+          ? `${MONTHS[parsedPeriod.month - 1]} ${parsedPeriod.year}` : 'текущий';
+        html += `<div class="warn" style="background:#e8f4ff;color:#0d5c99;">✏️ Эти категории заменят текущие у карты «${escapeHtml(card.bank)} ${escapeHtml(card.name)}». Период: ${periodText}.</div>`;
+      }
+      applyBtn.textContent = 'Обновить карту';
+    } else {
+      applyBtn.textContent = 'Заполнить форму карты';
+    }
+
+    preview.innerHTML = html;
+    preview.classList.add('show');
+    applyBtn.style.display = 'block';
+  }
+
+  function applyParsed() {
+    if (editingCardId) {
+      const card = state.cards.find(c => c.id === editingCardId);
+      if (!card) { cancelEditCard(); return; }
+      const map = new Map();
+      parsedData.forEach(p => {
+        const key = p.name.toLowerCase();
+        if (!map.has(key) || map.get(key).percent < p.percent) map.set(key, { name: p.name, percent: p.percent });
+      });
+      card.categories = [...map.values()];
+      if (parsedPeriod && parsedPeriod.month) {
+        card.year = parsedPeriod.year;
+        card.month = parsedPeriod.month;
+      } else {
+        const n = getNow();
+        card.year = n.year;
+        card.month = n.month;
+      }
+      persist(); render();
+      cancelEditCard();
+      alert('Карта обновлена!');
+      return;
+    }
+
+    document.getElementById('categoriesList').innerHTML = '';
+    parsedData.forEach(p => addCategoryRow(p.name, p.percent));
+    if (parsedPeriod && parsedPeriod.month) {
+      document.getElementById('cardMonth').value = parsedPeriod.month;
+      document.getElementById('cardYear').value = parsedPeriod.year;
+    }
+    document.getElementById('categoriesList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearOcr() {
+    document.getElementById('ocrInput').value = '';
+    document.getElementById('parsedPreview').classList.remove('show');
+    document.getElementById('applyParsedBtn').style.display = 'none';
+    parsedData = [];
+    parsedPeriod = null;
+  }
+
+  // ============ ЭКСПОРТ / ИМПОРТ ============
+  const EXPORT_VERSION = 1;
+
+  function exportData() {
+    const payload = {
+      version: EXPORT_VERSION,
+      exportedAt: new Date().toISOString(),
+      cards: state.cards,
+      userBanks: loadUserBanks(),
+      customSynonyms: JSON.parse(localStorage.getItem('customSynonyms') || '{}')
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date();
+    const stamp = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    a.href = url;
+    a.download = `cards-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(event) {
+    const file = event.target.files && event.target.files[0];
+    const statusEl = document.getElementById('importStatus');
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || typeof data !== 'object') throw new Error('Файл не похож на резервную копию');
+        if (!Array.isArray(data.cards)) throw new Error('В файле нет массива карт (cards)');
+
+        const cardsCount = data.cards.length;
+        const banksCount = data.userBanks ? Object.keys(data.userBanks).length : 0;
+        const synonymsCount = data.customSynonyms ? Object.keys(data.customSynonyms).length : 0;
+        const exportedInfo = data.exportedAt ? new Date(data.exportedAt).toLocaleString('ru-RU') : 'неизвестно';
+
+        const msg = `Файл содержит:\n• Карт: ${cardsCount}\n• Своих банков: ${banksCount}\n• Синонимов: ${synonymsCount}\n• Создан: ${exportedInfo}\n\n` +
+                    `Что делаем?\n\n` +
+                    `OK — ЗАМЕНИТЬ всё текущее содержимым файла\n` +
+                    `Отмена — ничего не менять`;
+
+        if (!confirm(msg)) {
+          statusEl.innerHTML = '<span style="color:#999;">Импорт отменён</span>';
+          event.target.value = '';
+          return;
+        }
+
+        state.cards = data.cards.map(c => ({
+          id: c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          bank: normalizeBankName(c.bank || ''),
+          name: c.name || '—',
+          year: parseInt(c.year) || getNow().year,
+          month: parseInt(c.month) || getNow().month,
+          categories: Array.isArray(c.categories) ? c.categories : []
+        }));
+
+        if (data.userBanks && typeof data.userBanks === 'object') {
+          const cleanBanks = {};
+          Object.entries(data.userBanks).forEach(([name, color]) => {
+            const normalized = normalizeBankName(name);
+            cleanBanks[normalized] = color;
+          });
+          saveUserBanks(cleanBanks);
+        }
+
+        if (data.customSynonyms && typeof data.customSynonyms === 'object') {
+          localStorage.setItem('customSynonyms', JSON.stringify(data.customSynonyms));
+        }
+
+        persist();
+        migrateBanks();
+        buildSynonymMap();
+        renderSynonyms();
+        populateBankSelect();
+        render();
+
+        statusEl.innerHTML = `<span style="color:#27ae60;">✓ Импортировано ${cardsCount} карт успешно</span>`;
+        setTimeout(() => { statusEl.innerHTML = ''; }, 5000);
+      } catch (err) {
+        statusEl.innerHTML = `<span style="color:#e74c3c;">Ошибка: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.onerror = () => {
+      statusEl.innerHTML = '<span style="color:#e74c3c;">Не удалось прочитать файл</span>';
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ============ РЕНДЕР ============
+  function render() {
+    const list = document.getElementById('cardsList');
+    if (state.cards.length === 0) {
+      list.innerHTML = '<div class="empty">Пока нет карт. Добавь первую!</div>';
+    } else {
+      const rank = { active: 0, future: 1, outdated: 2 };
+      const sorted = [...state.cards].sort((a, b) => {
+        const r = rank[getCardStatus(a)] - rank[getCardStatus(b)];
+        if (r !== 0) return r;
+        return cardKeyVal(b) - cardKeyVal(a);
+      });
+
+      list.innerHTML = sorted.map(card => {
+        const status = getCardStatus(card);
+        const statusLabel = {
+          active: `<span class="period-badge active">✓ Актуально · ${formatPeriod(card)}</span>`,
+          future: `<span class="period-badge future">⏳ Начнётся · ${formatPeriod(card)}</span>`,
+          outdated: `<span class="period-badge outdated">⚠️ Устарело · ${formatPeriod(card)}</span>`
+        }[status];
+
+        let actions = '';
+        if (status === 'outdated') {
+          actions = `
+            <button class="small" onclick="startEditCard('${card.id}')">Обновить категории</button>
+            <button class="small secondary" onclick="renewMonth('${card.id}')">Продлить месяц</button>
+            <button class="danger" onclick="deleteCard('${card.id}')">Удалить</button>
+          `;
+        } else {
+          actions = `<button class="danger" onclick="deleteCard('${card.id}')">Удалить</button>`;
+        }
+
+        return `
+          <div class="card-item ${status}">
+            <div class="info">
+              <div class="bank-row">
+                ${bankAvatarHtml(card.bank)}
+                <span class="bank-name">${escapeHtml(card.bank)} ${escapeHtml(card.name)}</span>
+              </div>
+              <div style="margin-top:6px;">${statusLabel}</div>
+              <div class="cats">
+                ${card.categories.map(c => `<span class="cat-badge">${escapeHtml(c.name)} — ${c.percent}%</span>`).join('')}
+              </div>
+            </div>
+            <div class="card-actions">${actions}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const allCats = new Set();
+    state.cards.forEach(card => card.categories.forEach(c => allCats.add(c.name)));
+    const select = document.getElementById('purchaseCategory');
+    const currentVal = select.value;
+    select.innerHTML = '<option value="">— выбери категорию —</option>' +
+      [...allCats].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    select.value = currentVal;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  // ============ ИНИЦИАЛИЗАЦИЯ ============
+  load();
+  migrateBanks();
+  buildSynonymMap();
+  renderSynonyms();
+  populateMonthSelect();
+  populateBankSelect();
+  addCategoryRow();
+  addCategoryRow();
+  render();
+</script>
+</body>
+</html>
