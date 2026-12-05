@@ -212,13 +212,9 @@
   }
   h2 .icon svg { width: 100%; height: 100%; }
 
-  /* ============ DETAILS PANEL (My cards collapsible) ============ */
-  details.panel {
-    padding: 20px 24px;
-  }
-  details.panel[open] {
-    padding-bottom: 24px;
-  }
+  /* ============ DETAILS PANEL ============ */
+  details.panel { padding: 20px 24px; }
+  details.panel[open] { padding-bottom: 24px; }
   details.panel > summary {
     cursor: pointer;
     list-style: none;
@@ -440,6 +436,24 @@
     background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 40%);
     pointer-events: none;
   }
+
+  /* Логотипы банков */
+  .bank-avatar-logo {
+    background: #fff !important;
+    padding: 2px;
+    overflow: hidden;
+  }
+  .bank-avatar-logo::after {
+    display: none !important;
+  }
+  .bank-avatar-logo .bank-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+  }
+
   .bank-row { display: flex; align-items: center; }
   .bank-name {
     font-weight: 600; color: var(--text); font-size: 0.98rem;
@@ -604,9 +618,7 @@
     to { opacity: 1; transform: scale(1); }
   }
 
-  .comparison-list {
-    margin-top: 22px;
-  }
+  .comparison-list { margin-top: 22px; }
   .comparison-title {
     font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 16px;
@@ -719,7 +731,7 @@
   .edit-banner.show { display: block; animation: scaleIn 0.2s both; }
   .edit-banner button { display: inline-block; width: auto; margin: 8px 0 0; }
 
-  /* ============ DETAILS (inner, synonyms) ============ */
+  /* ============ DETAILS INNER ============ */
   details:not(.panel) {
     margin-top: 16px;
     padding: 14px 16px;
@@ -1087,6 +1099,37 @@
     'МКБ': '#DA291C', 'Юникредит': '#E30613', 'Русский Стандарт': '#004C97',
   };
 
+  // Домены банков для загрузки логотипов
+  const BANK_DOMAINS = {
+    'Т-Банк': 'tinkoff.ru',
+    'Сбер': 'sber.ru',
+    'Альфа-Банк': 'alfabank.ru',
+    'ВТБ': 'vtb.ru',
+    'Газпромбанк': 'gazprombank.ru',
+    'Райффайзен': 'raiffeisen.ru',
+    'Открытие': 'open.ru',
+    'Росбанк': 'rosbank.ru',
+    'Совкомбанк': 'sovcombank.ru',
+    'Россельхозбанк': 'rshb.ru',
+    'МТС Банк': 'mts.ru',
+    'Озон Банк': 'ozon.ru',
+    'Яндекс Банк': 'yandex.ru',
+    'Уралсиб': 'uralsib.ru',
+    'Промсвязьбанк': 'psbank.ru',
+    'Почта Банк': 'pochtabank.ru',
+    'Хоум Кредит': 'homecredit.ru',
+    'ДОМ.РФ': 'domrf.ru',
+    'Ак Барс': 'akbars.ru',
+    'Банк Санкт-Петербург': 'bspb.ru',
+    'Росгосстрах Банк': 'rgsbank.ru',
+    'РНКБ': 'rncb.ru',
+    'Абсолют Банк': 'absolutbank.ru',
+    'Возрождение': 'vozrozhdenie.ru',
+    'МКБ': 'mkb.ru',
+    'Юникредит': 'unicredit.ru',
+    'Русский Стандарт': 'rsb.ru',
+  };
+
   const BANK_ALIASES = {
     'озон': 'Озон Банк', 'озон банк': 'Озон Банк', 'ozon': 'Озон Банк', 'ozon bank': 'Озон Банк',
     'тинькофф': 'Т-Банк', 'тинькофф банк': 'Т-Банк', 'tinkoff': 'Т-Банк', 'tinkoff bank': 'Т-Банк',
@@ -1154,11 +1197,44 @@
     return luma > 0.65 ? '#08090c' : '#fff';
   }
 
+  function getBankDomain(bankName) {
+    if (!bankName) return null;
+    if (BANK_DOMAINS[bankName]) return BANK_DOMAINS[bankName];
+    const lower = bankName.toLowerCase();
+    for (const [name, domain] of Object.entries(BANK_DOMAINS)) {
+      if (name.toLowerCase() === lower) return domain;
+    }
+    return null;
+  }
+
+  // Логотип банка: Google favicon → DDG favicon → буква на цветном фоне
   function bankAvatarHtml(bankName) {
     const color = getBankColor(bankName);
     const contrast = getContrastColor(color);
     const initial = (bankName || '?').charAt(0).toUpperCase();
+    const domain = getBankDomain(bankName);
+
+    if (domain) {
+      return `<span class="bank-avatar bank-avatar-logo" data-fallback-color="${color}" data-fallback-contrast="${contrast}" data-fallback-letter="${escapeHtml(initial)}" data-fallback-domain="${domain}"><img src="https://www.google.com/s2/favicons?domain=${domain}&sz=128" alt="" class="bank-logo" loading="lazy" referrerpolicy="no-referrer" onerror="bankLogoFallback(this)"></span>`;
+    }
+
     return `<span class="bank-avatar" style="background:${color};color:${contrast}">${escapeHtml(initial)}</span>`;
+  }
+
+  function bankLogoFallback(img) {
+    const parent = img.parentElement;
+    if (parent.dataset.tried === 'ddg') {
+      // Обе попытки провалились — возвращаем букву
+      img.remove();
+      parent.classList.remove('bank-avatar-logo');
+      parent.style.background = parent.dataset.fallbackColor;
+      parent.style.color = parent.dataset.fallbackContrast;
+      parent.textContent = parent.dataset.fallbackLetter;
+      return;
+    }
+    // Первая ошибка — пробуем DDG
+    parent.dataset.tried = 'ddg';
+    img.src = `https://icons.duckduckgo.com/ip3/${parent.dataset.fallbackDomain}.ico`;
   }
 
   function populateBankSelect() {
