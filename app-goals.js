@@ -29,7 +29,7 @@ $('fGoal').onsubmit=e=>{e.preventDefault();const id=$('g-id').value,name=$('g-na
  else{if(!name)return;if(S.savingCategories.some(c=>c.toLowerCase()==name.toLowerCase()))return alert('Категория сбережений с таким названием уже есть');
   S.savingCategories.push(name);S.categoryIcons[name]=ic;S.goals.push({id:Date.now(),name,target,deadline:d,emoji:ic});const s0=parseFloat($('g-s').value);if(s0>0)S.transactions.push({id:Date.now()+1,type:'saving',category:name,amount:Math.round(s0*100)/100,date:today()})}
  save();closeM($('dGoal'));hap(18)};
-$('g-del').onclick=()=>{if(!confirm('Удалить цель? Накопленные операции останутся в категории.'))return;S.goals=S.goals.filter(g=>g.id!=$('g-id').value);save();closeM($('dGoal'))};
+$('g-del').onclick=()=>{const id=$('g-id').value;closeM($('dGoal'));undoable('Цель удалена',()=>{S.goals=S.goals.filter(g=>g.id!=id);save()})};
 
 const _rg=renderGoals;renderGoals=function(){_rg();if(!$('goals'))return;S.goals.forEach(g=>{const i=goalInfo(g),k=S.celebrated.indexOf(g.id);
  if(i.pct>=100&&k<0){S.celebrated.push(g.id);persist();setTimeout(()=>{confetti();toast(`🎉 Цель «${g.name}» достигнута!`);hap([30,40,60])},550)}else if(i.pct<100&&k>=0){S.celebrated.splice(k,1);persist()}})};

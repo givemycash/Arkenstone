@@ -10,4 +10,4 @@ async function boot(){const sec=getSec();if(sec&&!localStorage.getItem(K)){local
   catch(e){const n=(t.n||0)+1;localStorage.setItem(K+'tries',JSON.stringify({n,until:n>=5?Date.now()+Math.min(300,30*2**(n-5))*1000:0}));lkShake(n>=5?'Слишком много попыток':'Неверный PIN');await sleep(700)}}}
 
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-boot().then(()=>setTimeout(maybeHint,2500));
+boot().then(()=>{setTimeout(maybeHint,2500);healthInit()});

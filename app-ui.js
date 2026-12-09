@@ -39,3 +39,13 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
  const k=devicePixelRatio||1,W=cv.width=innerWidth*k,H=cv.height=innerHeight*k,x=cv.getContext('2d'),col=['#F7E1B0','#E8C27A','#3DDC97','#6EA8FF','#FF6B7D','#BF8CFF','#fff'];
  const P=Array.from({length:170},(_,i)=>({x:W*(i%2?.2:.8),y:H*.7,vx:(i%2?1:-1)*(3+Math.random()*9)*k,vy:-(10+Math.random()*15)*k,s:(5+Math.random()*7)*k,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[Math.random()*col.length|0],o:Math.random()<.35}));let t=0;
  (function f(){x.clearRect(0,0,W,H);t++;P.forEach(p=>{p.vy+=.38*k;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-t/190);x.fillStyle=p.c;if(p.o){x.beginPath();x.arc(0,0,p.s/2,0,7);x.fill()}else x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});if(t<200)requestAnimationFrame(f);else cv.remove()})()}
+
+// ---------- отмена удаления ----------
+// undoable(текст, действие): запоминает состояние, выполняет действие (оно должно вызвать save()) и 7 секунд даёт «Отменить».
+// Если за это время данные изменились чем-то ещё, отмена блокируется, чтобы не потерять новые правки.
+let undoState=null;
+function undoable(msg,act){const snap=JSON.stringify(S);act();if(undoState)clearTimeout(undoState.t);undoState={snap,n:saveN,t:0};showUndo(msg)}
+function showUndo(msg){let u=$('undo');if(!u){u=document.createElement('div');u.id='undo';u.setAttribute('role','status');u.innerHTML='<span></span><button type="button">Отменить</button>';document.body.appendChild(u);u.querySelector('button').onclick=doUndo}
+ u.firstChild.textContent=msg;requestAnimationFrame(()=>u.classList.add('on'));undoState.t=setTimeout(hideUndo,7000)}
+function hideUndo(){const u=$('undo');if(u)u.classList.remove('on');if(undoState)clearTimeout(undoState.t);undoState=null}
+function doUndo(){const s=undoState;if(!s)return;hideUndo();if(saveN!==s.n)return toast('Нельзя отменить: данные уже изменились');load(JSON.parse(s.snap));save();hap(10);toast('Возвращено ✓')}

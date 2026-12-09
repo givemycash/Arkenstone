@@ -20,8 +20,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Premium Finance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="font-manrope-cyrillic.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="font-manrope-latin.woff2">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -64,7 +63,10 @@
   <div class="seg" id="seg"><button data-f="all">Все</button><button data-f="income">Доходы</button><button data-f="expense">Расходы</button><button data-f="saving">Копилка</button></div>
   <div id="hist"></div>
   <div class="sec"><h2>Данные</h2></div>
-  <div class="c card dat"><button data-exp="json">⬇︎ Экспорт JSON</button><button data-exp="csv">⬇︎ Экспорт CSV</button><button class="w" id="imp-btn">⬆︎ Импорт JSON / CSV</button><button class="w" data-install>📲 Добавить на экран «Домой»</button><p class="w">Данные хранятся только на этом устройстве. Делайте резервную копию JSON.</p></div><input type="file" id="imp" accept=".json,.csv,application/json,text/csv" hidden>
+  <div class="c card dat"><button data-exp="json">⬇︎ Экспорт JSON</button><button data-exp="csv">⬇︎ Экспорт CSV</button><button class="w" id="imp-btn">⬆︎ Импорт JSON / CSV</button><button class="w" data-install>📲 Добавить на экран «Домой»</button><div class="w" id="hl"></div>
+    <div class="w bkr"><span>Напоминать о копии</span><select id="bk-every"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option><option value="0">не напоминать</option></select></div>
+    <button class="w" id="upd-btn">🔄 Проверить обновления</button>
+    <p class="w">Данные хранятся только на этом устройстве. Делайте резервную копию JSON.</p></div><input type="file" id="imp" accept=".json,.csv,application/json,text/csv" hidden>
 </section>
 </main>
 <div id="cardsFull"><div class="cfi" id="cdi"></div></div>
@@ -160,6 +162,7 @@
 <script src="app-cards.js"></script>
 <script src="app-security.js"></script>
 <script src="app-install.js"></script>
+<script src="app-health.js"></script>
 <script src="app-boot.js"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 // Service worker: офлайн-режим.
 // ВАЖНО: при добавлении НОВОГО файла в проект впишите его в CORE ниже.
 // Версию V менять нужно только если требуется принудительно сбросить старый кэш.
-const V='pf-v4';
+const V='pf-v5';
 const CORE=[
   './','index.html','styles.css','manifest.webmanifest',
   'app-core.js','app-render.js','app-forms.js','app-events.js','app-calendar.js','app-ui.js',
-  'app-goals.js','app-data.js','app-chart.js','app-banks.js','app-cards.js','app-security.js','app-install.js','app-boot.js',
+  'app-goals.js','app-data.js','app-chart.js','app-banks.js','app-cards.js','app-security.js','app-install.js','app-health.js','app-boot.js',
+  'font-manrope-cyrillic.woff2','font-manrope-latin.woff2','font-manrope-latin-ext.woff2','font-sora-latin.woff2',
   'icon-192.png','icon-512.png','apple-touch-icon.png'
 ];
-const FONTS=/(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 
 // Не падаем целиком, если один из файлов не нашёлся
 self.addEventListener('install',e=>e.waitUntil(
@@ -24,6 +24,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
+  if(r.headers.get('X-Check'))return;   // проверка версии приложения: без кэша и без перехвата
 
   // Страница и свои файлы: сначала сеть (с проверкой свежести, таймаут 4 с), без связи — из кэша.
   // Так страница и скрипты всегда одной версии, а после обновления на GitHub всё подтягивается сразу.
@@ -36,14 +37,5 @@ self.addEventListener('fetch',e=>{
       return m||x||Response.error();
     })());
     return;
-  }
-
-  // Шрифты: из кэша, обновляем в фоне
-  if(FONTS.test(u.hostname)){
-    e.respondWith(caches.match(r).then(m=>{
-      const n=fetch(r).then(x=>keep(r,x)).catch(()=>m||Response.error());
-      e.waitUntil(n.catch(()=>null));
-      return m||n;
-    }));
   }
 });

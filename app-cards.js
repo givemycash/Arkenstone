@@ -78,4 +78,4 @@ $('fCard').onsubmit=e=>{e.preventDefault();const id=$('k-id').value,bank=$('k-ba
  const baseOn=$('k-bon').checked,base=baseOn?Math.max(0,parseFloat($('k-base').value)||0):0;if(baseOn&&!(base>0))return alert('Укажите процент базового кешбэка или снимите галочку');
  const bn=bank=='other'?oname:BANKMAP[bank].n,o={bank,oname:bank=='other'?oname:undefined,sub,name:(bn+(sub?' '+sub:'')).slice(0,40),last4:$('k-l4').value.replace(/\D/g,'').slice(0,4),base,baseOn,rules};
  if(id){Object.assign(S.cards.find(c=>c.id==id)||{},o)}else S.cards.push({id:Date.now(),col:0,...o});save();closeM($('dCard'));hap(18)};
-$('k-del').onclick=()=>{if(!confirm('Удалить карту? Операции останутся, но без привязки к карте.'))return;const id=$('k-id').value;S.cards=S.cards.filter(c=>c.id!=id);S.transactions.forEach(t=>{if(t.card==id){delete t.card;delete t.cbcat}});save();closeM($('dCard'))};
+$('k-del').onclick=()=>{const id=$('k-id').value;closeM($('dCard'));undoable('Карта удалена',()=>{S.cards=S.cards.filter(c=>c.id!=id);S.transactions.forEach(t=>{if(t.card==id){delete t.card;delete t.cbcat}});save()})};

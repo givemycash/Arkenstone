@@ -4,9 +4,9 @@
 // ---------- export / import ----------
 const TL={income:'Доход',expense:'Расход',saving:'Сбережение'},TR={'доход':'income','расход':'expense','сбережение':'saving','сбережения':'saving',income:'income',expense:'expense',saving:'saving'};
 async function dl(name,text,mime){const f=new File([text],name,{type:mime});
- try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name=='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
-function exportData(kind){if(kind=='json'&&CRY.key&&!confirm('Резервная копия будет сохранена НЕ в зашифрованном виде. Продолжить?'))return;if(kind=='json')return dl(`finance-backup-${today()}.json`,JSON.stringify(S),'application/json');
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e.name=='AbortError')return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);return true}
+function exportData(kind){if(kind=='json'&&CRY.key&&!confirm('Резервная копия будет сохранена НЕ в зашифрованном виде. Продолжить?'))return;if(kind=='json'){const prev=S.lastBackup;S.lastBackup=Date.now();return dl(`finance-backup-${today()}.json`,JSON.stringify(S),'application/json').then(ok=>{if(ok===false)S.lastBackup=prev;else{persist();toast('Резервная копия сохранена ✓')}healthRender()})}
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[...S.transactions].sort(byNew).map(t=>[t.date,TL[t.type],q(t.category),String(t.amount).replace('.',',')].join(';'));
  dl(`finance-${today()}.csv`,'\uFEFF'+['Дата;Тип;Категория;Сумма',...rows].join('\r\n'),'text/csv')}
 function parseCSV(t){t=t.replace(/^\uFEFF/,'');const d=(t.split(/\r?\n/)[0].match(/;/g)||[]).length?';':',',rows=[];let r=[],f='',q=false;

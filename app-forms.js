@@ -13,11 +13,11 @@ $('fTx').onsubmit=e=>{e.preventDefault();const id=$('tx-id').value,type=$('tx-ty
  if(!category)return alert('Выберите категорию');if(!(amount>0)||!isFinite(amount))return alert('Введите сумму больше нуля');
  const card=type=='expense'?($('tx-card').value||undefined):undefined,cbcat=card?$('tx-cb').value:undefined;if(id){const t=S.transactions.find(x=>x.id==id);if(t)Object.assign(t,{type,category,amount,date,card,cbcat})}else S.transactions.push({id:Date.now(),type,category,amount,date,card,cbcat});
  save();closeM($('dTx'));hap(18)};
-$('tx-del').onclick=()=>{if(!confirm('Удалить эту операцию?'))return;S.transactions=S.transactions.filter(t=>t.id!=$('tx-id').value);save();closeM($('dTx'));hap(20)};
+$('tx-del').onclick=()=>{const id=$('tx-id').value;closeM($('dTx'));undoable('Операция удалена',()=>{S.transactions=S.transactions.filter(t=>t.id!=id);save()});hap(20)};
 $('c-add').onclick=()=>openTx({type:cur.type,cat:cur.cat});
 $('c-del').onclick=()=>{const{type,cat}=cur;if(!confirm(`Удалить категорию «${cat}» и все операции по ней?`))return;
- S[CK[type]]=S[CK[type]].filter(c=>c!=cat);if(type=='saving')S.goals=S.goals.filter(g=>g.name!=cat);S.transactions=S.transactions.filter(t=>!(t.type==type&&t.category==cat));
- if(!Object.values(CK).some(k=>S[k].includes(cat)))delete S.categoryIcons[cat];cur={type:null,cat:null};save();closeM($('dCat'));hap(20)};
+ undoable('Категория удалена',()=>{S[CK[type]]=S[CK[type]].filter(c=>c!=cat);if(type=='saving')S.goals=S.goals.filter(g=>g.name!=cat);S.transactions=S.transactions.filter(t=>!(t.type==type&&t.category==cat));
+ if(!Object.values(CK).some(k=>S[k].includes(cat)))delete S.categoryIcons[cat];cur={type:null,cat:null};save()});closeM($('dCat'));hap(20)};
 
 // new category
 const ICONS='🛒🍔🏠🚗💊👕🎮📱💡☕🍕🏖️✈️💼💰💳🎁🎬💎🔧📚🎵🏋️🐕🎓🧴🚌🐾🏦🌿'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
@@ -40,6 +40,7 @@ $('fPro').onsubmit=e=>{e.preventDefault();S.userName=$('pname').value.trim()||'�
 
 // notifications
 function notifs(){const n=[],m=ym(),t=today();if(!S.transactions.length)return[{id:'w',i:'👋',t:'Добро пожаловать!',m:'Добавьте первую операцию, чтобы увидеть полную картину финансов.'}];
+ if(backupDue())n.push({id:'bkp'+Math.floor(Date.now()/6048e5),i:'💾',t:'Сделайте резервную копию',m:backupText()});
  const ms=sum('expense',null,m),bu=+S.monthlyBudget||0,mi=sum('income',null,m),sv=sum('saving',null,m);
  if(bu){if(ms>bu)n.push({id:'bo'+m,i:'🚨',t:'Бюджет превышен',m:`Потрачено ${money(ms)} из ${money(bu)}. Перерасход ${money(ms-bu)}.`});else if(ms/bu>=.8)n.push({id:'bw'+m,i:'⚠️',t:'Приближение к лимиту',m:`Потрачено ${Math.round(ms/bu*100)}% бюджета. Осталось ${money(bu-ms)}.`});else if(ms)n.push({id:'bk'+m,i:'✅',t:'В рамках бюджета',m:`Потрачено ${money(ms)} из ${money(bu)}.`})}
  if(!S.transactions.some(x=>x.date==t))n.push({id:'r'+t,i:'📝',t:'Не забудьте записать траты',m:'Сегодня ещё нет ни одной операции.'});

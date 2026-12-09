@@ -1,3 +1,9 @@
+/* --- шрифты (лежат в репозитории, лицензия OFL) --- */
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(font-manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(font-manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(font-manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Sora;font-style:normal;font-weight:100 800;font-display:swap;src:url(font-sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{--bg:#07080C;--tx:#F5F3EE;--mu:#8A8F9C;--gold:#E8C27A;--gold2:#B8893F;--green:#3DDC97;--red:#FF6B7D;--blue:#6EA8FF;--amber:#FFC24D;--ln:rgba(255,255,255,.08);--gl:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -247,3 +253,17 @@ html.standalone[data-theme=light] body::before{content:"";position:fixed;top:0;l
 .wc-t .wb{flex:none;margin-left:8px}
 .cwn{display:flex;align-items:center;gap:9px}.cwn span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kp .top b.kn{display:flex;align-items:center;gap:8px;min-width:0}.kp .top b.kn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* --- плашки отмены удаления и обновления --- */
+#undo,#upd{position:fixed;z-index:410;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 18px;border-radius:99px;background:rgba(20,21,27,.96);border:1px solid rgba(232,194,122,.45);color:#F5F3EE;font-weight:700;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);white-space:nowrap}
+#undo{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-170%);transition:transform .5s cubic-bezier(.34,1.56,.64,1);max-width:94vw}
+#undo.on{transform:translate(-50%,0)}
+#upd{left:16px;bottom:calc(104px + env(safe-area-inset-bottom));max-width:calc(100vw - 100px);transform:translateY(220%);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+#upd.on{transform:none}
+#undo span,#upd span{overflow:hidden;text-overflow:ellipsis}
+#undo button,#upd button{flex:none;padding:9px 15px;border-radius:99px;background:linear-gradient(145deg,#F7E1B0,#E8C27A);color:#1a1305;font-weight:800;font-size:13px}
+/* --- состояние приложения в «Данных» --- */
+#hl{padding:2px 4px}.hr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--ln)}
+.hr:last-child{border-bottom:0}.hr span{color:var(--mu);font-weight:600}.hr b{font-weight:700;text-align:right}.hr.warn b{color:#FF6B7D}
+.bkr{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 13px Manrope}
+.bkr select{width:auto;max-width:60%;padding:10px 34px 10px 12px;font-size:16px}

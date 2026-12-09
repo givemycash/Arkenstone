@@ -21,10 +21,12 @@
 | `app-cards.js` | Банковские карты и кешбэк: расчёт выгоды (`applyTx`, `earnedMap`, `rank`), виджет «Чем платить?», форма карты (`dCard`) |
 | `app-security.js` | PIN-код, шифрование AES-GCM, Face ID (WebAuthn PRF), автоблокировка, экран блокировки (`lock`), функция `put()` — запись в хранилище |
 | `app-install.js` | Установка на экран «Домой»: инструкция для iPhone, кнопка для Android |
+| `app-health.js` | Состояние приложения: версия и проверка обновлений (плашка «Новая версия»), постоянное хранилище, напоминание о резервной копии |
 | `app-boot.js` | Запуск: `boot()` (проверка PIN → `load()` → `render()`), регистрация service worker. **Всегда последний** |
 | `sw.js` | Service worker: офлайн-режим. Список файлов в `CORE` |
 | `manifest.webmanifest` | Параметры установки как приложения |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Иконки |
+| `font-manrope-*.woff2`, `font-sora-latin.woff2` | Шрифты Manrope и Sora (лицензия OFL), подключены в начале `styles.css`. В `font-manrope-latin-ext` лежит знак ₽ |
 | `splash-*.png` | Заставки запуска для iPhone (необязательны) |
 
 ## Порядок загрузки скриптов (важно)
@@ -37,7 +39,7 @@
 
 Ключи localStorage: `financeMvpDataV6` (все данные, при включённом PIN хранятся зашифрованными), `financeMvpDataV6sec` (параметры PIN и Face ID), `financeMvpDataV6tries` (счётчик неверных PIN), `pfInstHint` (подсказка об установке уже показана).
 
-Состояние `S` (см. `app-core.js`): `transactions[]` (`id, type, category, amount, date`; у расходов с картой ещё `card` — id карты и `cbcat` — категория кешбэка, `''` = не выбрана), три списка категорий (`incomeCategories`, `expenseCategories`, `savingCategories`), `goals[]`, `cards[]` (`id, bank, name, oname?, sub?, last4, baseOn, base, rules[{cat,pct,limit}], col`), `celebrated[]`, `categoryIcons{}`, `theme`, `privacy`, `userName`, `userAvatar`, `monthlyBudget`, `historyFilter`, `readNotifications[]`.
+Состояние `S` (см. `app-core.js`): `transactions[]` (`id, type, category, amount, date`; у расходов с картой ещё `card` — id карты и `cbcat` — категория кешбэка, `''` = не выбрана), три списка категорий (`incomeCategories`, `expenseCategories`, `savingCategories`), `goals[]`, `cards[]` (`id, bank, name, oname?, sub?, last4, baseOn, base, rules[{cat,pct,limit}], col`), `celebrated[]`, `categoryIcons{}`, `theme`, `privacy`, `userName`, `userAvatar`, `monthlyBudget`, `historyFilter`, `readNotifications[]`, `lastBackup` (время последней копии, мс), `backupEvery` (дни: 7, 14, 30 или 0 = не напоминать).
 Типы операций: `income`, `expense`, `saving`. Дата — строка `YYYY-MM-DD`.
 
 ## Соглашения по коду
@@ -49,6 +51,16 @@
 - `id` в DOM и в SVG (градиенты) должны быть уникальными.
 - Поля ввода на iPhone: шрифт не меньше 16px, иначе страница увеличивается при фокусе.
 - Отступы под вырез и жест «домой»: `env(safe-area-inset-*)`.
+
+## Версии и обновления
+
+- Версия живёт в одном месте: `APP_VERSION` в начале `app-core.js`. **При каждом обновлении её нужно повышать** (мелкая правка 2.1.0 → 2.1.1, новая функция 2.1.0 → 2.2.0). По ней приложение на телефоне понимает, что на GitHub вышла новая версия, и показывает плашку «Новая версия … · Обновить».
+- Проверка идёт запросом к `app-core.js` с заголовком `X-Check` (service worker такие запросы не перехватывает и не кэширует). Если менять имя файла или формат строки с `APP_VERSION`, нужно поправить `checkUpdate()` в `app-health.js`.
+- Версия кэша `V` в `sw.js` нужна только для принудительного сброса офлайн-кэша.
+
+## Отмена удаления
+
+`undoable('Текст', () => { …изменить данные…; save() })` в `app-ui.js`: запоминает копию состояния, выполняет действие и 7 секунд показывает плашку «Отменить». Если за это время данные изменились чем-то ещё (счётчик `saveN`), отмена не срабатывает, чтобы не затереть новое. Используется для операций, целей, карт и категорий (у категории подтверждение осталось из-за каскадного удаления операций). Импорт файла не отменяется.
 
 ## Кешбэк: как это устроено
 
@@ -65,7 +77,7 @@
 - `app-forms.js`: fillCats, openTx, openNew, proPrev, notifs, notifBadge, hints
 - `app-events.js`: closeM
 - `app-calendar.js`: calGrid, calRender, dayPanel, calFull, calStep, calOpen, calClose, calNav
-- `app-ui.js`: applyUI, tiltGo, ori, initTilt, roll, ico3d, toast, confetti
+- `app-ui.js`: applyUI, tiltGo, ori, initTilt, roll, ico3d, toast, confetti, undoable, showUndo, hideUndo, doUndo
 - `app-goals.js`: goalInfo, openGoal
 - `app-data.js`: dl, exportData, parseCSV
 - `app-chart.js`: chart, chDef
@@ -73,6 +85,7 @@
 - `app-cards.js`: applyTx, earnedMap, rank, cardEl, cardsW, cardsRes, cardsFull, ovOpen, ovClose, fillCards, fillCb, pickBank, ruleRow, openCard
 - `app-security.js`: put, askPin, lkKey, lkShake, lkWait, lkBio, bioEnable, bioUnlock, verifyPin, newPin, secAct, secHTML, openSec
 - `app-install.js`: syncInstall, instHTML, openInstall, doInstall, maybeHint
+- `app-health.js`: backupDue, healthRender, checkUpdate, showUpd, healthInit
 - `app-boot.js`: boot
 
 ## Как проверять изменения
@@ -81,6 +94,7 @@
 
 ## Для Claude: правила работы над проектом
 
+0. Перед отдачей файлов повысить `APP_VERSION` в `app-core.js` и записать изменение в «Историю изменений».
 1. Прочитать этот файл. Открывать **только** нужные файлы из таблицы, не весь проект.
 2. Вносить точечные правки в существующие файлы, не переписывать файлы целиком.
 3. Отдавать пользователю **только изменённые и новые файлы** (одним архивом), с перечнем: какие файлы заменить, какие добавить.
@@ -97,6 +111,8 @@
 - **Разделение на файлы**: `styles.css` + 13 модулей `app-*.js`. Поведение не менялось. Service worker теперь сначала берёт файлы из сети, а офлайн из кэша, чтобы страница и скрипты всегда были одной версии.
 
 - **Карты и кешбэк (v2)**: выбор банка из списка (12 банков + «Другой банк») со значками вместо цвета; базовый кешбэк включается галочкой; категории повышенного кешбэка выбираются из общепринятого списка (34), а не из категорий расходов; в операции появилась «Категория кешбэка»; правило «На всё»; старые карты и операции переносятся автоматически. Новый файл `app-banks.js`.
+
+- **Версия 2.1.0**: шрифты Manrope и Sora лежат в репозитории (Google Fonts не используется); запрос постоянного хранилища; напоминание о резервной копии (настройка периода, уведомление, подсказка раз в день, статус в «Данных»); версия приложения и плашка «Новая версия»; отмена удаления операций, целей, карт и категорий. Новый файл `app-health.js` и четыре файла шрифтов.
 
 ## Идеи на будущее
 
