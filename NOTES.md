@@ -17,7 +17,8 @@
 | `app-goals.js` | Цели в копилке: прогноз (`goalInfo`), карточки, форма цели (`dGoal`), салют при достижении |
 | `app-data.js` | Экспорт и импорт JSON/CSV, отправка файла через «Поделиться» |
 | `app-chart.js` | График баланса за период (7, 30 или 90 дней) |
-| `app-cards.js` | Банковские карты и кешбэк: расчёт выгоды (`earnedMap`, `rank`), виджет «Чем платить?», формы карт (`dCard`) |
+| `app-banks.js` | Справочники: 13 банков и их значки (`BANKS`, `bankLogo`), 34 категории кешбэка (`CB`), перенос старых названий (`cbCanon`, `cbOf`) |
+| `app-cards.js` | Банковские карты и кешбэк: расчёт выгоды (`applyTx`, `earnedMap`, `rank`), виджет «Чем платить?», форма карты (`dCard`) |
 | `app-security.js` | PIN-код, шифрование AES-GCM, Face ID (WebAuthn PRF), автоблокировка, экран блокировки (`lock`), функция `put()` — запись в хранилище |
 | `app-install.js` | Установка на экран «Домой»: инструкция для iPhone, кнопка для Android |
 | `app-boot.js` | Запуск: `boot()` (проверка PIN → `load()` → `render()`), регистрация service worker. **Всегда последний** |
@@ -36,7 +37,7 @@
 
 Ключи localStorage: `financeMvpDataV6` (все данные, при включённом PIN хранятся зашифрованными), `financeMvpDataV6sec` (параметры PIN и Face ID), `financeMvpDataV6tries` (счётчик неверных PIN), `pfInstHint` (подсказка об установке уже показана).
 
-Состояние `S` (см. `app-core.js`): `transactions[]` (`id, type, category, amount, date`, опционально `card` — id карты), три списка категорий (`incomeCategories`, `expenseCategories`, `savingCategories`), `goals[]`, `cards[]`, `celebrated[]`, `categoryIcons{}`, `theme`, `privacy`, `userName`, `userAvatar`, `monthlyBudget`, `historyFilter`, `readNotifications[]`.
+Состояние `S` (см. `app-core.js`): `transactions[]` (`id, type, category, amount, date`; у расходов с картой ещё `card` — id карты и `cbcat` — категория кешбэка, `''` = не выбрана), три списка категорий (`incomeCategories`, `expenseCategories`, `savingCategories`), `goals[]`, `cards[]` (`id, bank, name, oname?, sub?, last4, baseOn, base, rules[{cat,pct,limit}], col`), `celebrated[]`, `categoryIcons{}`, `theme`, `privacy`, `userName`, `userAvatar`, `monthlyBudget`, `historyFilter`, `readNotifications[]`.
 Типы операций: `income`, `expense`, `saving`. Дата — строка `YYYY-MM-DD`.
 
 ## Соглашения по коду
@@ -49,6 +50,14 @@
 - Поля ввода на iPhone: шрифт не меньше 16px, иначе страница увеличивается при фокусе.
 - Отступы под вырез и жест «домой»: `env(safe-area-inset-*)`.
 
+## Кешбэк: как это устроено
+
+- Категории кешбэка (`CB` в `app-banks.js`) **не связаны** с категориями расходов: это общепринятые категории банков. «На всё» — правило, которое действует на любую покупку.
+- Категорию кешбэка пользователь выбирает в форме операции вместе с картой (поле `cbcat`). У старых операций без выбора категория определяется по названию расходной категории, если оно совпало (`cbOf`).
+- Базовый кешбэк включается галочкой (`baseOn`). Без галочки карта без подходящего правила даёт 0%.
+- Порядок расчёта покупки (`applyTx`): подходящие правила по убыванию %; когда лимит правила исчерпан — следующее правило; остаток — базовый %. Лимит в рублях кешбэка за месяц.
+- Значки банков — временные (буквы в фирменных цветах). Чтобы подставить настоящие логотипы, поменять `bankLogo()` и добавить файлы в `CORE` в `sw.js`.
+
 ## Где что искать (функции по файлам)
 
 - `app-core.js`: dlabel, load, save
@@ -60,7 +69,8 @@
 - `app-goals.js`: goalInfo, openGoal
 - `app-data.js`: dl, exportData, parseCSV
 - `app-chart.js`: chart, chDef
-- `app-cards.js`: earnedMap, rank, cardEl, cardsW, cardsRes, cardsFull, ovOpen, ovClose, fillCards, ruleRow, openCard
+- `app-banks.js`: bankLogo
+- `app-cards.js`: applyTx, earnedMap, rank, cardEl, cardsW, cardsRes, cardsFull, ovOpen, ovClose, fillCards, fillCb, pickBank, ruleRow, openCard
 - `app-security.js`: put, askPin, lkKey, lkShake, lkWait, lkBio, bioEnable, bioUnlock, verifyPin, newPin, secAct, secHTML, openSec
 - `app-install.js`: syncInstall, instHTML, openInstall, doInstall, maybeHint
 - `app-boot.js`: boot
@@ -85,6 +95,8 @@
 - **Установка на iPhone**: инструкция в приложении, `apple-touch-icon`, заставки запуска, офлайн через service worker.
 - **Переименование** в `index.html` для GitHub Pages.
 - **Разделение на файлы**: `styles.css` + 13 модулей `app-*.js`. Поведение не менялось. Service worker теперь сначала берёт файлы из сети, а офлайн из кэша, чтобы страница и скрипты всегда были одной версии.
+
+- **Карты и кешбэк (v2)**: выбор банка из списка (12 банков + «Другой банк») со значками вместо цвета; базовый кешбэк включается галочкой; категории повышенного кешбэка выбираются из общепринятого списка (34), а не из категорий расходов; в операции появилась «Категория кешбэка»; правило «На всё»; старые карты и операции переносятся автоматически. Новый файл `app-banks.js`.
 
 ## Идеи на будущее
 

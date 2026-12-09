@@ -7,11 +7,11 @@ function fillCats(sel){const t=$('tx-type').value;let l=[...S[CK[t]]];if(sel&&!l
 function openTx(o={}){const tx=o.id?S.transactions.find(t=>t.id==o.id):null;$('fTx').reset();
  $('tx-id').value=tx?tx.id:'';$('tx-h').textContent=tx?'Редактировать':'Новая операция';$('tx-del').style.display=tx?'block':'none';
  $('tx-type').value=tx?tx.type:(o.type||'expense');fillCats(tx?tx.category:o.cat);
- $('tx-amt').value=tx?tx.amount:'';$('tx-date').value=tx?tx.date:(o.date||today());fillCards(tx?tx.card:null);hints();$('dTx').showModal();hap(5);if(!tx)setTimeout(()=>$('tx-amt').focus(),350)}
-$('tx-type').onchange=()=>{fillCats();hints()};$('tx-cat').onchange=hints;$('tx-amt').oninput=hints;
+ $('tx-amt').value=tx?tx.amount:'';$('tx-date').value=tx?tx.date:(o.date||today());fillCards(tx?tx.card:null);fillCb(tx&&tx.card?cbOf(tx):'');hints();$('dTx').showModal();hap(5);if(!tx)setTimeout(()=>$('tx-amt').focus(),350)}
+$('tx-type').onchange=()=>{fillCats();hints()};$('tx-cat').onchange=hints;$('tx-amt').oninput=hints;$('tx-cb').onchange=hints;$('tx-card').onchange=hints;
 $('fTx').onsubmit=e=>{e.preventDefault();const id=$('tx-id').value,type=$('tx-type').value,category=$('tx-cat').value,amount=Math.round(parseFloat($('tx-amt').value)*100)/100,date=$('tx-date').value;
  if(!category)return alert('Выберите категорию');if(!(amount>0)||!isFinite(amount))return alert('Введите сумму больше нуля');
- const card=type=='expense'?($('tx-card').value||undefined):undefined;if(id){const t=S.transactions.find(x=>x.id==id);if(t)Object.assign(t,{type,category,amount,date,card})}else S.transactions.push({id:Date.now(),type,category,amount,date,card});
+ const card=type=='expense'?($('tx-card').value||undefined):undefined,cbcat=card?$('tx-cb').value:undefined;if(id){const t=S.transactions.find(x=>x.id==id);if(t)Object.assign(t,{type,category,amount,date,card,cbcat})}else S.transactions.push({id:Date.now(),type,category,amount,date,card,cbcat});
  save();closeM($('dTx'));hap(18)};
 $('tx-del').onclick=()=>{if(!confirm('Удалить эту операцию?'))return;S.transactions=S.transactions.filter(t=>t.id!=$('tx-id').value);save();closeM($('dTx'));hap(20)};
 $('c-add').onclick=()=>openTx({type:cur.type,cat:cur.cat});
@@ -65,7 +65,7 @@ function hints(){const type=$('tx-type').value,cat=$('tx-cat').value,all=S.trans
  const g=type=='saving'&&S.goals.find(x=>x.name==cat);
  if(g&&cur>0){const sv=sum('saving',cat)+cur-((ed&&ed.category==cat&&ed.type=='saving')?ed.amount:0),r=g.target-sv;info.push(r>0?`До цели «${esc(g.name)}» останется <b>${money(r)}</b>`:'🎉 Этот взнос закроет цель!')}
  $('f-card').style.display=(type=='expense'&&S.cards.length)?'':'none';$('h-k').innerHTML='';
- if(type=='expense'&&S.cards.length&&cat){const R=rank(cat,cur),b=R[0],sel=$('tx-card').value;info.push(`💳 Лучше платить: <b>${esc(b.c.name)}</b> — ${b.pct}%${b.gain!=null?` (+${money(b.gain)})`:''} · ${kStatus(b)}`);
+ const cb=$('tx-cb').value;if(type=='expense'&&S.cards.length&&cb){const R=rank(cb,cur),b=R[0],sel=$('tx-card').value;if(b.pct>0)info.push(`💳 Лучше платить: <b>${esc(b.c.name)}</b> — ${b.pct}%${b.gain!=null?` (+${money(b.gain)})`:''} · ${kStatus(b)}`);
   $('h-k').innerHTML=R.slice(0,4).map(x=>`<button type="button" data-hk="${x.c.id}" class="${sel==x.c.id?'on':''}">${esc(x.c.name)} · ${x.pct}%</button>`).join('')}
  $('h-b').innerHTML=info.join('<br>');
  $('h-d').innerHTML=['Сегодня','Вчера','Позавчера'].map((l,i)=>{const d=new Date();d.setDate(d.getDate()-i);const v=ds(d);return`<button type="button" data-hd="${v}" class="${$('tx-date').value==v?'on':''}">${l}</button>`}).join('')}

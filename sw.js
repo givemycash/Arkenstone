@@ -5,7 +5,7 @@ const V='pf-v4';
 const CORE=[
   './','index.html','styles.css','manifest.webmanifest',
   'app-core.js','app-render.js','app-forms.js','app-events.js','app-calendar.js','app-ui.js',
-  'app-goals.js','app-data.js','app-chart.js','app-cards.js','app-security.js','app-install.js','app-boot.js',
+  'app-goals.js','app-data.js','app-chart.js','app-banks.js','app-cards.js','app-security.js','app-install.js','app-boot.js',
   'icon-192.png','icon-512.png','apple-touch-icon.png'
 ];
 const FONTS=/(^|\.)fonts\.(googleapis|gstatic)\.com$/;

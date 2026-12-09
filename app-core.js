@@ -19,7 +19,7 @@ const DEF=JSON.stringify(S);
 function load(raw){try{const p=raw!==undefined?raw:JSON.parse(localStorage.getItem(K)||'null');if(p&&typeof p=='object'){if(raw!==undefined)Object.assign(S,JSON.parse(DEF));Object.assign(S,p)}}catch(e){}
  ['incomeCategories','expenseCategories','savingCategories','readNotifications','goals','cards','celebrated'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
  if(!S.categoryIcons||typeof S.categoryIcons!='object')S.categoryIcons={};
- S.cards=S.cards.filter(c=>c&&typeof c=='object').map(c=>({...c,rules:Array.isArray(c.rules)?c.rules:[],base:+c.base||0,col:Math.abs(c.col|0)%8}));
+ S.cards=S.cards.filter(c=>c&&typeof c=='object').map(c=>({...c,name:c.name||'Карта',bank:BANKMAP[c.bank]?c.bank:'other',baseOn:c.baseOn===undefined?+c.base>0:!!c.baseOn,rules:(Array.isArray(c.rules)?c.rules:[]).filter(r=>r&&r.cat).map(r=>({...r,cat:cbCanon(r.cat),pct:+r.pct||0,limit:+r.limit||0})),base:+c.base||0,col:Math.abs(c.col|0)%8}));
  S.goals=S.goals.filter(g=>g&&typeof g=='object'&&g.name&&+g.target>0);
  S.transactions=(Array.isArray(S.transactions)?S.transactions:[]).filter(t=>t&&CK[t.type]&&isFinite(parseFloat(t.amount))).map((t,i)=>({...t,id:t.id??Date.now()+i,amount:+t.amount,date:/^\d{4}-\d{2}-\d{2}$/.test(t.date)?t.date:today()}))}
 function save(){try{put()}catch(e){alert('Не удалось сохранить: закончилось место (возможно, из-за фото профиля).')}render()}

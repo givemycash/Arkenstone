@@ -83,7 +83,7 @@
     <div class="f"><label>Категория</label><select id="tx-cat" required></select><div class="hint" id="h-c"></div></div>
     <div class="f"><label>Сумма, ₽</label><input id="tx-amt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required><div class="hint" id="h-a"></div><div class="hinfo" id="h-b"></div></div>
     <div class="f"><label>Дата</label><input id="tx-date" type="date" required><div class="hint" id="h-d"></div></div>
-    <div class="f" id="f-card" style="display:none"><label>Карта (для кешбэка)</label><select id="tx-card"></select><div class="hint" id="h-k"></div></div>
+    <div class="f" id="f-card" style="display:none"><label>Категория кешбэка (необязательно)</label><select id="tx-cb"></select><label style="margin-top:12px">Карта</label><select id="tx-card"></select><div class="hint" id="h-k"></div></div>
     <div class="acts"><button type="button" class="btn" data-close>Отмена</button><button class="btn p">Сохранить</button></div>
   </form><button class="btn d" id="tx-del" type="button">Удалить операцию</button></dialog>
 
@@ -113,11 +113,12 @@
   </form><button class="btn d" id="g-del" type="button">Удалить цель</button></dialog>
 
 <dialog id="dCard"><div class="hdl"></div><h3 id="k-h">Новая карта</h3>
-  <form id="fCard"><input type="hidden" id="k-id"><input type="hidden" id="k-col" value="0">
-    <div class="f"><label>Название</label><input id="k-name" maxlength="24" placeholder="Например: Т-Банк Black" required></div>
+  <form id="fCard"><input type="hidden" id="k-id"><input type="hidden" id="k-bank" value="">
+    <div class="f"><label>Банк</label><div class="bk" id="k-bk"></div></div>
+    <div class="f" id="k-oth" style="display:none"><label>Название банка</label><input id="k-oname" maxlength="24" placeholder="Введите название банка"></div>
+    <div class="f"><label>Название карты (необязательно)</label><input id="k-name" maxlength="20" placeholder="Например: Black, Gold, Мир"></div>
     <div class="f"><label>Последние 4 цифры (необязательно)</label><input id="k-l4" inputmode="numeric" maxlength="4" placeholder="1234"></div>
-    <div class="f"><label>Цвет</label><div class="sw" id="k-sw"></div></div>
-    <div class="f"><label>Базовый кешбэк на всё, %</label><input id="k-base" type="number" step="0.1" min="0" max="100" value="1" required></div>
+    <div class="f"><label class="ckr"><input type="checkbox" id="k-bon"><span>Есть базовый кешбэк на остальные покупки</span></label><div id="k-bw" style="display:none;margin-top:8px"><label>Базовый кешбэк, %</label><input id="k-base" type="number" step="0.1" min="0" max="100" value="1"></div></div>
     <div class="f"><label>Повышенный кешбэк по категориям</label><div id="k-rules"></div><button type="button" class="btn" style="width:100%;margin-top:8px" id="k-addr">+ Правило</button></div>
     <div class="acts"><button type="button" class="btn" data-close>Отмена</button><button class="btn p">Сохранить</button></div>
   </form><button class="btn d" id="k-del" type="button">Удалить карту</button></dialog>
@@ -155,6 +156,7 @@
 <script src="app-goals.js"></script>
 <script src="app-data.js"></script>
 <script src="app-chart.js"></script>
+<script src="app-banks.js"></script>
 <script src="app-cards.js"></script>
 <script src="app-security.js"></script>
 <script src="app-install.js"></script>
