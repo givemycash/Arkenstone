@@ -48,17 +48,16 @@
     <div class="top"><div><h2>Бюджет месяца</h2><div class="sm" id="b-txt" style="margin-top:5px"></div></div><div class="sm mu" id="b-left"></div></div>
     <div class="bar"><i id="b-bar"></i></div>
   </div>
+  <div class="c card" id="catbud"></div>
+  <div class="c card" id="fcast"></div>
   <div class="c card" id="chartc"><div class="top"><div><h2>Динамика баланса</h2><div class="cv" id="ch-v"></div><div class="sm mu" id="ch-d" style="margin-top:2px"></div></div><div class="seg mini" id="ch-r"><button data-cr="7">7Д</button><button data-cr="30">30Д</button><button data-cr="90">90Д</button></div></div><svg id="ch-s" viewBox="0 0 320 140"></svg></div>
   <div class="c card"><div class="top"><h2>Последние 7 дней</h2><div class="sm" id="wk-sum"></div></div><div class="wk" id="wk"></div></div>
   <div class="c card"><h2>Доля расходов от доходов</h2>
     <div class="dn"><svg viewBox="0 0 200 200"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E1B0"/><stop offset="1" stop-color="#B8893F"/></linearGradient></defs><circle cx="100" cy="100" r="82" stroke="rgba(255,255,255,.06)"/><circle class="p" id="ring" cx="100" cy="100" r="82" stroke="url(#gg)" stroke-dasharray="515.2" stroke-dashoffset="515.2"/></svg>
     <div class="dc"><b id="pct">0%</b><span>потрачено</span></div></div>
-    <div class="more" id="more"><span>Подробнее</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
-    <div class="fold" id="fold"><div>
-      <div class="dn" style="width:190px;height:190px"><svg viewBox="0 0 200 200" id="bsv"><circle cx="100" cy="100" r="70" stroke="rgba(255,255,255,.05)" style="stroke-width:20"/></svg><div class="dc"><b style="font-size:19px" id="btot"></b><span>всего</span></div></div>
-      <div id="leg" style="margin-top:14px"></div>
-    </div></div>
-  </div>
+    </div>
+  <div class="c card" id="struct"></div>
+  <div class="c card" id="summ"></div>
   <div class="sec"><h2>История</h2><button class="lnk" id="hist-more">Все</button></div>
   <div class="seg" id="seg"><button data-f="all">Все</button><button data-f="income">Доходы</button><button data-f="expense">Расходы</button><button data-f="saving">Копилка</button></div>
   <div id="hist"></div>
@@ -92,6 +91,7 @@
 <dialog id="dCat"><div class="hdl"></div>
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><div id="c-ic"></div><div style="flex:1;min-width:0"><div class="nm" id="c-nm" style="word-break:break-word"></div><div class="gr" id="c-ty"></div></div></div>
   <div class="tot"><b id="c-tot"></b><span class="mu sm" id="c-cnt"></span></div>
+  <div id="c-bud"></div>
   <button class="btn p" style="width:100%;margin-bottom:12px" id="c-add">+ Добавить операцию</button>
   <div id="c-list" style="max-height:38vh;overflow-y:auto"></div>
   <div class="acts"><button class="btn" data-close>Закрыть</button></div>
@@ -146,6 +146,18 @@
 <dialog id="dInst"><div class="hdl"></div><h3>Установка на экран «Домой»</h3><div id="inst-b"></div>
   <div class="acts"><button class="btn p" data-close autofocus>Понятно</button></div></dialog>
 
+<dialog id="dCB"><div class="hdl"></div><h3>Бюджеты категорий</h3>
+  <p class="mu sm" style="margin:-6px 0 12px;font-weight:500">Лимит расходов на месяц по каждой категории. Пусто или 0 — без лимита.</p>
+  <form id="fCB"><div id="cb-list"></div>
+    <div class="sm" style="margin:14px 0 4px">Регулярные платежи</div>
+    <p class="mu sm" style="margin:0 0 8px;font-weight:500;line-height:1.4">Платятся раз в месяц (ЖКХ, кредиты, связь). Прогноз не растягивает их на весь месяц, а учитывает отдельно.</p>
+    <div class="hint wrap" id="cb-fixed" style="margin:0 0 16px"></div>
+    <div class="acts"><button type="button" class="btn" data-close>Отмена</button><button class="btn p">Сохранить</button></div></form></dialog>
+
+<dialog id="dPer"><div class="hdl"></div><h3>Свой период</h3>
+  <form id="fPer"><div class="f"><label>С даты</label><input type="date" id="per-f" required></div><div class="f"><label>По дату</label><input type="date" id="per-t" required></div>
+    <div class="acts"><button type="button" class="btn" data-close>Отмена</button><button class="btn p">Показать</button></div></form></dialog>
+
 <dialog id="dNot"><div class="hdl"></div><h3>Уведомления</h3><div id="nlist" style="max-height:60vh;overflow-y:auto"></div>
   <div class="acts"><button class="btn p" data-close>Готово</button></div></dialog>
 
@@ -158,6 +170,7 @@
 <script src="app-goals.js"></script>
 <script src="app-data.js"></script>
 <script src="app-chart.js"></script>
+<script src="app-budgets.js"></script>
 <script src="app-banks.js"></script>
 <script src="app-cards.js"></script>
 <script src="app-security.js"></script>

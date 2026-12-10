@@ -1,11 +1,11 @@
 // Service worker: офлайн-режим.
 // ВАЖНО: при добавлении НОВОГО файла в проект впишите его в CORE ниже.
 // Версию V менять нужно только если требуется принудительно сбросить старый кэш.
-const V='pf-v5';
+const V='pf-v6';
 const CORE=[
   './','index.html','styles.css','manifest.webmanifest',
   'app-core.js','app-render.js','app-forms.js','app-events.js','app-calendar.js','app-ui.js',
-  'app-goals.js','app-data.js','app-chart.js','app-banks.js','app-cards.js','app-security.js','app-install.js','app-health.js','app-boot.js',
+  'app-goals.js','app-data.js','app-chart.js','app-budgets.js','app-banks.js','app-cards.js','app-security.js','app-install.js','app-health.js','app-boot.js',
   'font-manrope-cyrillic.woff2','font-manrope-latin.woff2','font-manrope-latin-ext.woff2','font-sora-latin.woff2',
   'icon-192.png','icon-512.png','apple-touch-icon.png'
 ];

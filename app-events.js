@@ -48,4 +48,3 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('#seg button')){S.historyFilter=x.dataset.f;hap(5);try{put()}catch(_){}return hist()}});
 $('fab').onclick=()=>openTx({type:tab=='income'||tab=='expense'||tab=='saving'?tab:'expense'});
 $('hist-more').onclick=()=>{histAll=!histAll;hap(5);hist()};
-$('more').onclick=()=>{const on=$('fold').classList.toggle('on');$('more').classList.toggle('on',on)};

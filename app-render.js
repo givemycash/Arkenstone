@@ -31,16 +31,10 @@ function render(){
  // ring
  const pc=inc?Math.min(100,Math.round(exp/inc*100)):exp?100:0,ring=$('ring');
  $('pct').textContent=pc+'%';ring.style.strokeDashoffset=515.2*(1-pc/100);ring.style.stroke=pc>100||pc>=90?'var(--red)':pc>70?'var(--amber)':'url(#gg)';
- breakdown();hist();lists();
+ hist();lists();
  if($('dCat').open)catDetail();notifBadge();calRender();renderGoals();applyUI();cardsW();if(cardsOpen())cardsFull();chart();
 }
 const COL=['#E8C27A','#6EA8FF','#3DDC97','#FF6B7D','#BF8CFF','#FF9F43','#4FD1E8','#F472B6','#A3E635','#94A3B8'];
-function breakdown(){const svg=$('bsv');svg.querySelectorAll('.sg').forEach(e=>e.remove());const tot=sum('expense');$('btot').textContent=money(tot);
- if(!tot){$('leg').innerHTML='<div class="emp" style="padding:12px">Добавьте расходы, чтобы увидеть детализацию</div>';return}
- const g={};S.transactions.filter(t=>t.type=='expense').forEach(t=>g[t.category]=(g[t.category]||0)+t.amount);
- const arr=Object.entries(g).sort((a,b)=>b[1]-a[1]),C=2*Math.PI*70;let acc=0;
- arr.forEach(([n,v],i)=>{const len=v/tot*C,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','sg');c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',70);c.setAttribute('stroke',COL[i%COL.length]);c.style.strokeWidth=20;c.style.strokeLinecap='butt';c.setAttribute('stroke-dasharray',`${Math.max(len-2,.5)} ${C}`);c.setAttribute('stroke-dashoffset',-acc);svg.appendChild(c);acc+=len});
- $('leg').innerHTML=arr.map(([n,v],i)=>`<div class="lg"><i style="background:${COL[i%COL.length]}"></i><span>${esc(n)}</span><em>${Math.round(v/tot*100)}%</em><b>${money(v)}</b></div>`).join('')}
 function txRow(t,sub){const T=TY[t.type];return`<div class="tx" data-tx="${t.id}">${tile(t.category)}<div class="n">${esc(t.category)}${sub?`<small>${sub}</small>`:''}</div><div class="a ${T.cl}">${T.s}${money(t.amount)}</div></div>`}
 function grouped(txs,sub){const g={};txs.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));return Object.keys(g).sort().reverse().map(d=>`<div class="dh">${dlabel(d)}</div>`+g[d].map(t=>txRow(t,sub)).join('')).join('')}
 const byNew=(a,b)=>a.date!=b.date?b.date.localeCompare(a.date):b.id-a.id;
@@ -49,7 +43,7 @@ function hist(){const f=S.historyFilter||'all';document.querySelectorAll('#seg b
  $('hist').innerHTML=tx.length?grouped(tx):'<div class="emp"><div class="e">📊</div>Пока нет операций.<br>Нажмите «+», чтобы начать вести учёт.</div>'}
 function lists(){['income','expense','saving'].forEach(type=>{const T=TY[type],tot=sum(type);
  tabHero(type);
- $('list-'+type).innerHTML=S[CK[type]].map(cat=>{const s=sum(type,cat);return`<div class="c lr press ${T.cl}" data-cat="${esc(cat)}" data-type="${type}">${tile(cat,46)}<div class="m"><b style="color:var(--tx)">${esc(cat)}</b><div><i style="width:${tot?s/tot*100:0}%"></i></div></div><div class="a">${T.s}${money(s)}</div></div>`}).join('')||'<div class="emp">Нет категорий</div>'})}
+ $('list-'+type).innerHTML=S[CK[type]].map(cat=>{const s=sum(type,cat);return`<div class="c lr press ${T.cl}" data-cat="${esc(cat)}" data-type="${type}">${tile(cat,46)}<div class="m"><b style="color:var(--tx)">${esc(cat)}</b>${type=='expense'?budTag(cat):''}<div><i style="width:${tot?s/tot*100:0}%"></i></div></div><div class="a">${T.s}${money(s)}</div></div>`}).join('')||'<div class="emp">Нет категорий</div>'})}
 
 // views for income/expense/saving
 ['income','expense','saving'].forEach(t=>{const s=document.createElement('section');s.className='view';s.id='v-'+t;
@@ -60,6 +54,7 @@ function setTab(t){tab=t;document.querySelectorAll('.bg i').forEach(i=>i.classLi
 function catDetail(){const{type,cat}=cur;if(!type)return;const T=TY[type],txs=S.transactions.filter(t=>t.type==type&&t.category==cat).sort(byNew);
  $('c-ic').innerHTML=tile(cat,54);$('c-nm').textContent=cat;$('c-ty').textContent=T.l;$('c-tot').textContent=money(sum(type,cat));$('c-tot').className=T.cl;
  $('c-cnt').textContent=`${txs.length} ${plural(txs.length,'операция','операции','операций')}`;
+ catBudLine(type,cat);
  $('c-list').innerHTML=txs.length?grouped(txs):'<div class="emp"><div class="e">📭</div>Здесь пока пусто</div>'}
 function openCat(type,cat){cur={type,cat};catDetail();$('dCat').showModal();hap(5)}
 
