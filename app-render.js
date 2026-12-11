@@ -39,7 +39,7 @@ function txRow(t,sub){const T=TY[t.type];return`<div class="tx" data-tx="${t.id}
 function grouped(txs,sub){const g={};txs.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));return Object.keys(g).sort().reverse().map(d=>`<div class="dh">${dlabel(d)}</div>`+g[d].map(t=>txRow(t,sub)).join('')).join('')}
 const byNew=(a,b)=>a.date!=b.date?b.date.localeCompare(a.date):b.id-a.id;
 function hist(){const f=S.historyFilter||'all';document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.f==f));
- let tx=S.transactions.filter(t=>f=='all'||t.type==f).sort(byNew);$('hist-more').textContent=histAll?'Свернуть':'Все';$('hist-more').style.display=tx.length>5?'':'none';if(!histAll)tx=tx.slice(0,5);
+ let tx=S.transactions.filter(t=>f=='all'||t.type==f).sort(byNew);$('hist-n').textContent=S.transactions.length?S.transactions.length+' '+plural(S.transactions.length,'операция','операции','операций'):'';$('hist-more').textContent=histAll?'Свернуть':'Показать все';$('hist-more').style.display=tx.length>5?'':'none';if(!histAll)tx=tx.slice(0,5);
  $('hist').innerHTML=tx.length?grouped(tx):'<div class="emp"><div class="e">📊</div>Пока нет операций.<br>Нажмите «+», чтобы начать вести учёт.</div>'}
 function lists(){['income','expense','saving'].forEach(type=>{const T=TY[type],tot=sum(type);
  tabHero(type);

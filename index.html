@@ -3,6 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{background:#07080C}html[data-theme=light]{background:#F3F0E9}body{margin:0;background:inherit}</style>
+<script>
+/* Ранний запуск: тема до отрисовки, журнал ошибок, «сторож» на случай, если скрипты не загрузились */
+(function(){
+ try{if(localStorage.getItem('pfTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}
+ function lg(m){try{var a=JSON.parse(localStorage.getItem('pfErr')||'[]');a.push({t:Date.now(),m:String(m).slice(0,300),v:typeof APP_VERSION!='undefined'?APP_VERSION:'?',u:navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,70)});localStorage.setItem('pfErr',JSON.stringify(a.slice(-6)))}catch(e){}}
+ addEventListener('error',function(e){lg((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+ addEventListener('unhandledrejection',function(e){lg('promise: '+(e.reason&&e.reason.message||e.reason))});
+ setTimeout(function(){if(window.__ready)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#07080C;color:#F5F3EE;font:600 15px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center';
+  d.innerHTML='<div style="font-size:44px">⚠️</div><div style="font-size:18px;font-weight:800">Приложение не загрузилось</div><div style="opacity:.7;max-width:300px">Ваши данные на месте. Попробуйте перезагрузить.</div>';
+  function b(t,f,p){var x=document.createElement('button');x.textContent=t;x.style.cssText='padding:14px 22px;border-radius:16px;border:0;font:800 15px -apple-system,system-ui,sans-serif;'+(p?'background:#E8C27A;color:#1a1305':'background:#2a2c36;color:#F5F3EE');x.onclick=f;d.appendChild(x)}
+  b('Перезагрузить',function(){location.reload()},1);
+  b('Сбросить кэш и перезагрузить',function(){(window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}):Promise.resolve()).then(function(){return navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0}).then(function(){location.reload()})});
+  document.body.appendChild(d)},10000);
+})();
+</script>
 <meta name="theme-color" content="#07080C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finance"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash-640x1136.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash-750x1334.png">
@@ -58,14 +74,18 @@
     </div>
   <div class="c card" id="struct"></div>
   <div class="c card" id="summ"></div>
-  <div class="sec"><h2>История</h2><button class="lnk" id="hist-more">Все</button></div>
-  <div class="seg" id="seg"><button data-f="all">Все</button><button data-f="income">Доходы</button><button data-f="expense">Расходы</button><button data-f="saving">Копилка</button></div>
-  <div id="hist"></div>
-  <div class="sec"><h2>Данные</h2></div>
-  <div class="c card dat"><button data-exp="json">⬇︎ Экспорт JSON</button><button data-exp="csv">⬇︎ Экспорт CSV</button><button class="w" id="imp-btn">⬆︎ Импорт JSON / CSV</button><button class="w" data-install>📲 Добавить на экран «Домой»</button><div class="w" id="hl"></div>
+  <button class="fh" data-fold="hist" aria-expanded="false"><h2>История</h2><span class="fc" id="hist-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="fold" id="f-hist"><div>
+    <div class="seg" id="seg"><button data-f="all">Все</button><button data-f="income">Доходы</button><button data-f="expense">Расходы</button><button data-f="saving">Копилка</button></div>
+    <div id="hist"></div>
+    <button class="lnk" id="hist-more" style="display:block;margin:4px auto 10px">Показать все</button>
+  </div></div>
+  <button class="fh" data-fold="data" aria-expanded="false"><h2>Данные</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="fold" id="f-data"><div><div class="c card dat"><button data-exp="json">⬇︎ Экспорт JSON</button><button data-exp="csv">⬇︎ Экспорт CSV</button><button class="w" id="imp-btn">⬆︎ Импорт JSON / CSV</button><button class="w" data-install>📲 Добавить на экран «Домой»</button><div class="w" id="hl"></div>
     <div class="w bkr"><span>Напоминать о копии</span><select id="bk-every"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option><option value="0">не напоминать</option></select></div>
     <button class="w" id="upd-btn">🔄 Проверить обновления</button>
-    <p class="w">Данные хранятся только на этом устройстве. Делайте резервную копию JSON.</p></div><input type="file" id="imp" accept=".json,.csv,application/json,text/csv" hidden>
+    <p class="w">Данные хранятся только на этом устройстве. Делайте резервную копию JSON.</p></div></div></div>
+  <input type="file" id="imp" accept=".json,.csv,application/json,text/csv" hidden>
 </section>
 </main>
 <div id="cardsFull"><div class="cfi" id="cdi"></div></div>

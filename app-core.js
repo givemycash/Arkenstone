@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TY={income:{l:'Доходы',cl:'g',s:'+'},expense:{l:'Расходы',cl:'r',s:'−'},saving:{l:'Сбережения',cl:'b',s:''}};
 const CK={income:'incomeCategories',expense:'expenseCategories',saving:'savingCategories'};
 // Версия приложения. Увеличивайте при каждом обновлении: по ней приложение узнаёт, что вышла новая версия.
-const APP_VERSION='2.2.0';
+const APP_VERSION='2.3.0';
 let S={transactions:[],incomeCategories:['Зарплата','Аванс','Кешбэк','% со счетов','Премии','Прочее'],expenseCategories:['Продукты','ЖКХ','Кредиты/долги','Связь','Вредные привычки','Развлечения/подарки','Инвестиции','Быт','Транспорт','Здоровье','Одежда/косметика','Другое'],savingCategories:['Инвестиции','Накопительные счета','Подушка безопасности'],goals:[],cards:[],celebrated:[],theme:'dark',privacy:false,userName:'Друг',userAvatar:null,monthlyBudget:0,categoryIcons:{},historyFilter:'all',readNotifications:[],lastBackup:0,backupEvery:14,catBudgets:{},period:{k:'month',from:'',to:''},fixedCats:['ЖКХ','Кредиты/долги','Связь']};
 let cur={type:null,cat:null},histAll=false,lastBal=0,tab='overview';
 const pad=n=>String(n).padStart(2,'0'),ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>ds(new Date()),ym=()=>today().slice(0,7);

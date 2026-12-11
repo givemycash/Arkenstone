@@ -3,7 +3,7 @@
 
 // ---------- UI: theme / privacy ----------
 const persist=()=>{try{put()}catch(e){}};
-function applyUI(){document.documentElement.dataset.theme=S.theme=='light'?'light':'dark';document.body.classList.toggle('priv',!!S.privacy);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme=='light'?'#F3F0E9':'#07080C'}
+function applyUI(){document.documentElement.dataset.theme=S.theme=='light'?'light':'dark';try{localStorage.setItem('pfTheme',S.theme=='light'?'light':'dark')}catch(e){}document.body.classList.toggle('priv',!!S.privacy);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme=='light'?'#F3F0E9':'#07080C'}
 $('open-priv').onclick=()=>{S.privacy=!S.privacy;applyUI();persist();hap(10)};
 $('open-theme').onclick=()=>{const f=()=>{S.theme=S.theme=='light'?'dark':'light';applyUI();persist()};document.startViewTransition?document.startViewTransition(f):f();hap(10)};
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('shield',document.hidden&&(!!S.privacy||!!getSec())));
@@ -49,3 +49,6 @@ function showUndo(msg){let u=$('undo');if(!u){u=document.createElement('div');u.
  u.firstChild.textContent=msg;requestAnimationFrame(()=>u.classList.add('on'));undoState.t=setTimeout(hideUndo,7000)}
 function hideUndo(){const u=$('undo');if(u)u.classList.remove('on');if(undoState)clearTimeout(undoState.t);undoState=null}
 function doUndo(){const s=undoState;if(!s)return;hideUndo();if(saveN!==s.n)return toast('Нельзя отменить: данные уже изменились');load(JSON.parse(s.snap));save();hap(10);toast('Возвращено ✓')}
+
+// ---------- сворачиваемые блоки («История», «Данные») ----------
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fold]');if(!b)return;const on=$('f-'+b.dataset.fold).classList.toggle('on');b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);hap(4)});

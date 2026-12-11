@@ -28,18 +28,36 @@ function rank(cb,A=0){const em=earnedMap(ym());
   const ex=!r&&rs.length>0,pct=r?r.pct:baseOf(c),gain=A>0?applyTx(c,cb,A,{...em.used}):null;
   return{c,pct,left,ex,r,gain}}).sort((a,b)=>(A>0?b.gain-a.gain:b.pct-a.pct)||b.pct-a.pct||(b.left??1e9)-(a.left??1e9))}
 const kStatus=x=>x.ex?`лимит исчерпан${x.c.baseOn?` · база ${x.c.base}%`:''}`:x.left!==null?`осталось ${money(x.left)} лимита`:x.r?'без лимита':x.c.baseOn?'базовый кешбэк':'нет кешбэка';
-function cardEl(c){return`<div class="wc" data-card="${c.id}" style="${cpv(c)}"><div class="wc-t"><b>${bankLogo(c,28)}<span>${esc(c.name)}</span></b>${c.baseOn?`<span class="wb">${c.base}% база</span>`:''}</div><div class="wc-r">${c.rules.slice(0,3).map(r=>`<em>${esc(r.cat)} ${r.pct}%</em>`).join('')}</div><div class="wc-b"><span>•••• ${esc(c.last4||'····')}</span><span>RUB</span></div></div>`}
+// ---------- кардхолдер: карты лежат в кармашке, выбранная «достаётся» и показывает категории ----------
+const ruleName=r=>r.cat==ALL?'На всё (любые покупки)':r.cat;
+function holderHTML(){const n=S.cards.length,pk=n>6?46:n>4?54:62,H=18+(n-1)*pk+86+66;
+ return`<div class="chp" id="chp" style="height:${H}px"><div class="chp-in">${S.cards.map((c,i)=>`<div class="hc${c.id==cw.sel?' sel':''}" data-pick="${c.id}" style="${cpv(c)};top:${18+i*pk}px;z-index:${c.id==cw.sel?20:i+1}"><div class="hc-t"><b>${bankLogo(c,26)}<span>${esc(c.name)}</span></b><i>•••• ${esc(c.last4||'····')}</i></div><div class="hc-r">${c.baseOn?`<em>${c.base}% база</em>`:''}${[...c.rules].sort((a,b)=>b.pct-a.pct).slice(0,3).map(r=>`<em>${esc(ruleName(r))} ${r.pct}%</em>`).join('')}</div></div>`).join('')}</div><div class="chp-f"><button data-cardnew>＋ Добавить карту</button></div></div>`}
+// выдвинутая карта: категории и проценты, остатки лимитов, действия
+function faceHTML(c){if(!c)return'';const em=earnedMap(ym()),rs=[...c.rules].sort((a,b)=>b.pct-a.pct);
+ return`<div class="cdf" style="${cpv(c)}"><div class="cdf-t">${bankLogo(c,46)}<div><b>${esc(c.name)}</b><span>•••• ${esc(c.last4||'····')} · RUB</span></div><em class="cdf-e">+${money(em.byCard[c.id]||0)}<small>за месяц</small></em></div>
+ ${c.baseOn?`<div class="cdf-b"><span>Базовый кешбэк на остальные покупки</span><b>${c.base}%</b></div>`:''}
+ <div class="cdf-h">Кешбэк по категориям</div>
+ ${rs.length?rs.map(r=>{const u=em.used[c.id+'|'+r.cat]||0;return`<div class="cdr"><div class="cdr-n"><span>${esc(ruleName(r))}</span>${r.limit>0?`<small>осталось ${money(Math.max(0,r.limit-u))} из ${money(r.limit)}</small><div class="cdr-bar"><i style="width:${Math.min(100,u/r.limit*100)}%"></i></div>`:'<small>без лимита</small>'}</div><b>${r.pct}%</b></div>`}).join(''):'<div class="cdf-n">Правил по категориям нет'+(c.baseOn?'':', базового кешбэка тоже. Нажмите «Изменить», чтобы добавить')+'.</div>'}
+ </div><div class="cdf-a"><button class="btn" data-cedit="${c.id}">✎ Изменить</button><button class="btn d" data-cdel="${c.id}">🗑 Удалить</button></div>`}
+// выбор карты без перерисовки всего экрана, чтобы карта плавно выезжала
+function pickCard(id,keep){cw.sel=(!keep&&cw.sel==id)?null:id;document.querySelectorAll('#chp .hc').forEach(h=>{const on=h.dataset.pick==cw.sel;h.classList.toggle('sel',on);h.style.zIndex=on?20:[...h.parentNode.children].indexOf(h)+1});
+ const d=$('cd-detail');if(d){d.innerHTML=cw.sel?faceHTML(S.cards.find(c=>c.id==cw.sel)):'';if(cw.sel){d.classList.remove('in');void d.offsetWidth;d.classList.add('in');setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}}hap(6)}
+document.addEventListener('click',e=>{let x;
+ if(x=e.target.closest('[data-pick]')){pickCard(x.dataset.pick);return}
+ if(x=e.target.closest('[data-pickgo]')){pickCard(x.dataset.pickgo,true);const h=$('chp');if(h)h.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(x=e.target.closest('[data-cedit]')){openCard(x.dataset.cedit);return}
+ if(x=e.target.closest('[data-cdel]')){const id=x.dataset.cdel;cw.sel=null;undoable('Карта удалена',()=>{S.cards=S.cards.filter(c=>c.id!=id);S.transactions.forEach(t=>{if(t.card==id){delete t.card;delete t.cbcat}});save()})}});
 function cardsW(){const el=$('cardsw');if(!el)return;
  if(!S.cards.length){el.innerHTML='<h2>Чем платить?</h2><div class="sm" style="margin-top:6px;font-weight:600">Добавьте карты с кешбэком — подскажем, какая выгоднее для каждой покупки</div><button class="btn p" style="width:100%;margin-top:14px" data-cardnew>+ Добавить карту</button>';return}
  const cat=curCat(),b=rank(cat)[0];
  el.innerHTML=`<div class="cwt" data-cardsopen><div style="min-width:0"><h2>Чем платить?</h2><div class="cwn">${bankLogo(b.c,26)}<span>${esc(b.c.name)}</span></div><div class="cwp"><b>${b.pct}%</b>${esc(cat)} · ${kStatus(b)}</div></div><div class="ms">${S.cards.slice(0,3).map((c,i)=>`<i style="${cpv(c)};--i:${i}"></i>`).join('')}</div></div>
  <div class="hint">${cbChips(8).map(c=>`<button data-cwc="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('')}</div>`}
 function cardsRes(){const cat=curCat(),R=rank(cat,cw.amt);
- $('cw-res').innerHTML=R.map((x,i)=>`<div class="c rk${i?'':' top1'}">${bankLogo(x.c,42)}<div class="m"><b>${esc(x.c.name)}</b><span>${kStatus(x)}</span></div><div class="rv"><b>${x.pct}%</b>${x.gain!=null?`<small>+${money(x.gain)}</small>`:''}</div>${i||!(x.pct>0)?'':'<em class="crown">Лучшая</em>'}</div>`).join('')}
-function cardsFull(){const st=$('cdi').scrollTop,m=ym(),em=earnedMap(m),cat=curCat();let pot=0;
+ $('cw-res').innerHTML=R.map((x,i)=>`<div class="c rk press${i?'':' top1'}" data-pickgo="${x.c.id}">${bankLogo(x.c,42)}<div class="m"><b>${esc(x.c.name)}</b><span>${kStatus(x)}</span></div><div class="rv"><b>${x.pct}%</b>${x.gain!=null?`<small>+${money(x.gain)}</small>`:''}</div>${i||!(x.pct>0)?'':'<em class="crown">Лучшая</em>'}</div>`).join('')}
+function cardsFull(){if(cw.sel&&!S.cards.some(c=>c.id==cw.sel))cw.sel=null;const st=$('cdi').scrollTop,m=ym(),em=earnedMap(m),cat=curCat();let pot=0;
  S.transactions.filter(t=>t.type=='expense'&&t.date.startsWith(m)).forEach(t=>{const cb=cbOf(t);pot+=t.amount*Math.max(0,...S.cards.map(c=>{const rs=matchRules(c,cb);return rs.length?rs[0].pct:baseOf(c)}))/100});
  $('cdi').innerHTML=`<div class="hdl"></div><div class="ch big"><div style="text-align:left"><b>Мои карты</b></div><button data-cardnew aria-label="Добавить">＋</button><button data-cardsclose aria-label="Закрыть">✕</button></div>
- <div class="wcs">${S.cards.map(cardEl).join('')||'<div class="emp"><div class="e">💳</div>Добавьте первую карту кнопкой ＋</div>'}</div>
+ ${S.cards.length?holderHTML():'<div class="emp"><div class="e">💳</div>Добавьте первую карту кнопкой ＋</div>'}<div id="cd-detail" class="${cw.sel?'in':''}">${cw.sel?faceHTML(S.cards.find(c=>c.id==cw.sel)):''}</div>
  <div class="sec"><h2>Чем платить?</h2></div><div class="f"><label>Сумма покупки (необязательно)</label><input id="cw-a" type="number" inputmode="decimal" min="0" placeholder="Например, 3000" value="${cw.amt||''}"></div>
  <div class="f"><label>Категория покупки</label><select id="cw-sel">${CBP.map(c=>`<option value="${esc(c)}" ${c==cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
  <div class="hint wrap" style="margin:0 0 14px">${cbChips(8).map(c=>`<button data-cwc="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('')}</div><div id="cw-res"></div>

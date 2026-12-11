@@ -11,7 +11,12 @@ function healthRender(){const el=$('hl');if(!el)return;
  el.innerHTML=`<div class="hr"><span>Версия</span><b>${esc(APP_VERSION)}</b></div>
  <div class="hr${backupDue()?' warn':''}"><span>Резервная копия</span><b>${S.lastBackup?ago(S.lastBackup):'не делалась'}</b></div>
  <div class="hr"><span>Хранилище</span><b>${STORE.persisted===true?'защищено ✓':STORE.persisted===false?'обычное · делайте копии':'—'}</b></div>`;
- const s=$('bk-every');if(s&&+s.value!==+S.backupEvery)s.value=S.backupEvery}
+ const s=$('bk-every');if(s&&+s.value!==+S.backupEvery)s.value=S.backupEvery;
+ const er=errLog();if(er.length)el.insertAdjacentHTML('beforeend',`<div class="hr warn"><span>Журнал ошибок: ${er.length}</span><b><button class="lnk" data-errcopy>Скопировать</button> <button class="lnk" data-errclear>Очистить</button></b></div>`)}
+// журнал ошибок: ловит inline-скрипт в index.html. Нужен, чтобы быстро найти причину сбоя
+const errLog=()=>{try{return JSON.parse(localStorage.getItem('pfErr')||'[]')}catch(e){return[]}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-errcopy]')){const t=errLog().map(x=>`${new Date(x.t).toISOString().slice(0,16)} v${x.v} ${x.m} | ${x.u}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Скопировано, пришлите мне'),()=>prompt('Скопируйте текст:',t))}
+ if(e.target.closest('[data-errclear]')){try{localStorage.removeItem('pfErr')}catch(_){}healthRender();toast('Журнал очищен')}});
 // перерисовываем блок вместе с главным render()
 const _renderBase=render;render=function(){_renderBase();healthRender()};
 
@@ -25,7 +30,9 @@ async function checkUpdate(manual){
   if(m[1]!==APP_VERSION){newVer=m[1];showUpd()}else if(manual)toast('У вас последняя версия '+APP_VERSION+' ✓')}
  catch(e){if(manual)toast('Не удалось проверить: нет связи')}
  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}}
-function showUpd(){let u=$('upd');if(!u){u=document.createElement('div');u.id='upd';u.setAttribute('role','status');u.innerHTML='<span></span><button type="button">Обновить</button>';document.body.appendChild(u);u.querySelector('button').onclick=()=>location.reload()}
+// «Обновить»: стираем офлайн-кэш (данные не трогаем) и перезагружаем, файлы подтянутся заново
+async function applyUpdate(){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}
+function showUpd(){let u=$('upd');if(!u){u=document.createElement('div');u.id='upd';u.setAttribute('role','status');u.innerHTML='<span></span><button type="button">Обновить</button>';document.body.appendChild(u);u.querySelector('button').onclick=applyUpdate}
  u.firstChild.textContent='Новая версия '+newVer;requestAnimationFrame(()=>u.classList.add('on'))}
 
 if($('upd-btn'))$('upd-btn').onclick=()=>checkUpdate(true);

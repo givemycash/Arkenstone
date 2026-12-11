@@ -3,7 +3,7 @@
 
 // boot
 const trG=()=>{try{return JSON.parse(localStorage.getItem(K+'tries')||'{}')}catch(e){return{}}};
-async function boot(){const sec=getSec();if(sec&&!localStorage.getItem(K)){localStorage.removeItem(K+'sec');return(load(),render())}
+async function boot(){window.__ready=true;const sec=getSec();if(sec&&!localStorage.getItem(K)){localStorage.removeItem(K+'sec');return(load(),render())}
  if(!sec){load();render();return}
  for(;;){const t=trG(),w=t.until>Date.now()?t.until:0,r=await askPin('Введите PIN','',{nocancel:1,bio:!!sec.bio,autobio:!!sec.bio&&!w,until:w});
   try{lkS('Проверка…');const dek=r.dek||await unwrapPin(sec,r.pin),pt=await dec(dek,JSON.parse(localStorage.getItem(K)));CRY.key=dek;localStorage.removeItem(K+'tries');hideLock();load(JSON.parse(pt));render();return}
